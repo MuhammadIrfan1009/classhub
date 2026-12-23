@@ -35,22 +35,60 @@
         class="flex min-h-screen flex-col"
     >
         <header class="border-b border-slate-200 bg-surface dark:border-slate-800 dark:bg-surface-dark">
-            <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+            <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
                 <a
                     href="{{ url('/') }}"
-                    class="text-lg font-bold tracking-tight text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-brand-dark dark:focus-visible:outline-brand-dark"
+                    class="inline-flex min-h-[44px] items-center text-lg font-bold tracking-tight text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-brand-dark dark:focus-visible:outline-brand-dark"
                 >
                     CLASSHUB
                 </a>
-                <button
-                    type="button"
-                    @click="toggleTheme()"
-                    :aria-pressed="dark.toString()"
-                    aria-label="Ubah tema tampilan"
-                    class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-canvas px-3.5 py-2 text-sm font-medium text-ink hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
-                >
-                    <span x-text="dark ? 'Mode Terang' : 'Mode Gelap'">Mode Gelap</span>
-                </button>
+                <nav aria-label="Navigasi utama" class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    @auth
+                        <a
+                            href="{{ route('classes.index') }}"
+                            class="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-slate-200/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                        >
+                            Kelas
+                        </a>
+                        <a
+                            href="{{ route('profile.edit') }}"
+                            class="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-slate-200/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                        >
+                            Pengaturan
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button
+                                type="submit"
+                                class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-canvas px-3.5 py-2 text-sm font-medium text-ink hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                            >
+                                Keluar
+                            </button>
+                        </form>
+                    @else
+                        <a
+                            href="{{ route('login') }}"
+                            class="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-slate-200/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                        >
+                            Masuk
+                        </a>
+                        <a
+                            href="{{ route('register') }}"
+                            class="inline-flex min-h-[44px] items-center rounded-lg bg-brand px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-brand-dark dark:text-slate-950 dark:hover:bg-blue-300 dark:focus-visible:outline-brand-dark"
+                        >
+                            Daftar
+                        </a>
+                    @endauth
+                    <button
+                        type="button"
+                        @click="toggleTheme()"
+                        :aria-pressed="dark.toString()"
+                        aria-label="Ubah tema tampilan"
+                        class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-canvas px-3.5 py-2 text-sm font-medium text-ink hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                    >
+                        <span x-text="dark ? 'Mode Terang' : 'Mode Gelap'">Mode Gelap</span>
+                    </button>
+                </nav>
             </div>
         </header>
 
