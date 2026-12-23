@@ -27,8 +27,15 @@ class ClassroomController extends Controller
             ->orderBy('classes.name')
             ->paginate(12);
 
+        $pendingClasses = $request->user()
+            ->classes()
+            ->wherePivot('status', MemberStatus::Pending->value)
+            ->orderBy('classes.name')
+            ->get();
+
         return view('classes.index', [
             'classes' => $classes,
+            'pendingClasses' => $pendingClasses,
             'canCreateClass' => $request->user()->can('create', Classroom::class),
         ]);
     }

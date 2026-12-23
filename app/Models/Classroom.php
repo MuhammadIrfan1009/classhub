@@ -66,4 +66,9 @@ class Classroom extends Model
     {
         return $this->hasMany(ActivityLog::class, 'class_id');
     }
+
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class, 'class_id');
+    }
 }

@@ -44,14 +44,40 @@
                     </div>
                 </div>
 
-                @can('toggleStatus', $classroom)
-                    <a
-                        href="{{ route('classes.settings.edit', $classroom) }}"
-                        class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-canvas px-4 py-2 text-sm font-medium text-ink hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
-                    >
-                        Pengaturan Kelas
-                    </a>
-                @endcan
+                <div class="flex flex-wrap items-center gap-2">
+                    @can('toggleStatus', $classroom)
+                        <a
+                            href="{{ route('classes.invitations.index', $classroom) }}"
+                            class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-canvas px-4 py-2 text-sm font-medium text-ink hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                        >
+                            Undangan
+                        </a>
+                        <a
+                            href="{{ route('classes.members.index', $classroom) }}"
+                            class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-canvas px-4 py-2 text-sm font-medium text-ink hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                        >
+                            Anggota
+                        </a>
+                        <a
+                            href="{{ route('classes.settings.edit', $classroom) }}"
+                            class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-canvas px-4 py-2 text-sm font-medium text-ink hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                        >
+                            Pengaturan Kelas
+                        </a>
+                    @endcan
+
+                    @can('leave', [\App\Models\ClassMember::class, $classroom])
+                        <form method="POST" action="{{ route('classes.leave', $classroom) }}">
+                            @csrf
+                            <button
+                                type="submit"
+                                class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-canvas px-4 py-2 text-sm font-medium text-urgent hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-canvas-dark dark:text-red-400 dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                            >
+                                Keluar Kelas
+                            </button>
+                        </form>
+                    @endcan
+                </div>
             </div>
 
             @if ($classroom->description)

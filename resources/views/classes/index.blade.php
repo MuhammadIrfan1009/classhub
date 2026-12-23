@@ -8,34 +8,70 @@
             <div>
                 <h1 class="text-2xl font-bold tracking-tight">Kelas Saya</h1>
                 <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                    Pilih kelas yang ingin Anda buka.
+                    Pilih kelas yang ingin Anda buka atau gabung dengan kode undangan.
                 </p>
             </div>
 
-            @if ($canCreateClass)
+            <div class="flex flex-wrap items-center gap-2">
                 <a
-                    href="{{ route('classes.create') }}"
-                    class="inline-flex min-h-[44px] items-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-brand-dark dark:text-slate-950 dark:hover:bg-blue-300 dark:focus-visible:outline-brand-dark"
+                    href="{{ route('classes.join.create') }}"
+                    class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-canvas px-4 py-2 text-sm font-semibold text-ink hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
                 >
-                    Buat Kelas Baru
+                    Gabung Kelas
                 </a>
-            @endif
-        </div>
 
-        @if ($classes->isEmpty())
-            <section class="rounded-xl border border-slate-200 bg-surface p-8 text-center dark:border-slate-800 dark:bg-surface-dark">
-                <h2 class="text-lg font-semibold">Belum ada kelas</h2>
-                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                    Anda belum tergabung ke kelas mana pun.
-                </p>
                 @if ($canCreateClass)
                     <a
                         href="{{ route('classes.create') }}"
-                        class="mt-5 inline-flex min-h-[44px] items-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-brand-dark dark:text-slate-950 dark:hover:bg-blue-300 dark:focus-visible:outline-brand-dark"
+                        class="inline-flex min-h-[44px] items-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-brand-dark dark:text-slate-950 dark:hover:bg-blue-300 dark:focus-visible:outline-brand-dark"
                     >
-                        Buat Kelas Pertama
+                        Buat Kelas Baru
                     </a>
                 @endif
+            </div>
+        </div>
+
+        @if (session('status'))
+            <div role="status" class="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        @if ($pendingClasses->isNotEmpty())
+            <section class="rounded-xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950/40">
+                <h2 class="text-base font-semibold text-amber-950 dark:text-amber-200">Menunggu Persetujuan Admin</h2>
+                <ul class="mt-2 space-y-1 text-sm text-amber-900 dark:text-amber-200">
+                    @foreach ($pendingClasses as $pendingClass)
+                        <li>
+                            {{ $pendingClass->name }} ({{ $pendingClass->study_program }}): permintaan bergabung Anda sedang menunggu persetujuan admin.
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        @if ($classes->isEmpty())
+            <section class="rounded-xl border border-slate-200 bg-surface p-8 text-center dark:border-slate-800 dark:bg-surface-dark">
+                <h2 class="text-lg font-semibold">Belum ada kelas aktif</h2>
+                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                    Anda belum tergabung sebagai anggota aktif di kelas mana pun.
+                </p>
+                <div class="mt-5 flex flex-wrap justify-center gap-3">
+                    <a
+                        href="{{ route('classes.join.create') }}"
+                        class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-canvas px-4 py-2 text-sm font-semibold text-ink hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                    >
+                        Masukkan Kode Undangan
+                    </a>
+                    @if ($canCreateClass)
+                        <a
+                            href="{{ route('classes.create') }}"
+                            class="inline-flex min-h-[44px] items-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-brand-dark dark:text-slate-950 dark:hover:bg-blue-300 dark:focus-visible:outline-brand-dark"
+                        >
+                            Buat Kelas Pertama
+                        </a>
+                    @endif
+                </div>
             </section>
         @else
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
