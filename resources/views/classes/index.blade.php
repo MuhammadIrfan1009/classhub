@@ -3,10 +3,75 @@
 @section('title', 'Daftar Kelas - CLASSHUB')
 
 @section('content')
-    <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">
-        <h1 class="text-2xl font-bold tracking-tight">Area Kelas</h1>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
-            Email Anda sudah terverifikasi. Manajemen kelas akan ditambahkan pada tahap berikutnya.
-        </p>
-    </section>
+    <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">Kelas Saya</h1>
+                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                    Pilih kelas yang ingin Anda buka.
+                </p>
+            </div>
+
+            @if ($canCreateClass)
+                <a
+                    href="{{ route('classes.create') }}"
+                    class="inline-flex min-h-[44px] items-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-brand-dark dark:text-slate-950 dark:hover:bg-blue-300 dark:focus-visible:outline-brand-dark"
+                >
+                    Buat Kelas Baru
+                </a>
+            @endif
+        </div>
+
+        @if ($classes->isEmpty())
+            <section class="rounded-xl border border-slate-200 bg-surface p-8 text-center dark:border-slate-800 dark:bg-surface-dark">
+                <h2 class="text-lg font-semibold">Belum ada kelas</h2>
+                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                    Anda belum tergabung ke kelas mana pun.
+                </p>
+                @if ($canCreateClass)
+                    <a
+                        href="{{ route('classes.create') }}"
+                        class="mt-5 inline-flex min-h-[44px] items-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-brand-dark dark:text-slate-950 dark:hover:bg-blue-300 dark:focus-visible:outline-brand-dark"
+                    >
+                        Buat Kelas Pertama
+                    </a>
+                @endif
+            </section>
+        @else
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($classes as $classroom)
+                    <article class="flex flex-col justify-between rounded-xl border border-slate-200 bg-surface p-5 dark:border-slate-800 dark:bg-surface-dark">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h2 class="text-lg font-semibold leading-snug">{{ $classroom->name }}</h2>
+                                <span class="shrink-0 rounded-md border border-slate-300 px-2 py-0.5 text-xs font-medium dark:border-slate-700">
+                                    {{ $classroom->status->label() }}
+                                </span>
+                            </div>
+                            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                                {{ $classroom->study_program }}, {{ $classroom->institution }}
+                            </p>
+                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                                Angkatan <span class="tabular-nums">{{ $classroom->cohort_year }}</span> ·
+                                <span class="tabular-nums">{{ $classroom->active_members_count }}</span> anggota aktif
+                            </p>
+                        </div>
+
+                        <div class="mt-4">
+                            <a
+                                href="{{ route('classes.show', $classroom) }}"
+                                class="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-slate-300 bg-canvas px-3.5 py-2 text-sm font-medium text-ink hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                            >
+                                Buka Kelas
+                            </a>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+
+            <div>
+                {{ $classes->links() }}
+            </div>
+        @endif
+    </div>
 @endsection

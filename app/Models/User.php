@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Enums\MemberRole;
+use App\Enums\MemberStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -39,5 +43,37 @@ class User extends Authenticatable implements MustVerifyEmail
         return Attribute::make(
             set: fn (string $value): string => Str::lower(trim($value)),
         );
+    }
+
+    public function classMemberships(): HasMany
+    {
+        return $this->hasMany(ClassMember::class);
+    }
+
+    public function classes(): BelongsToMany
+    {
+        return $this->belongsToMany(Classroom::class, 'class_members', 'user_id', 'class_id')
+            ->withPivot(['role', 'status', 'joined_at', 'ended_at'])
+            ->withTimestamps();
+    }
+
+    public function activeMembershipFor(Classroom $classroom): ?ClassMember
+    {
+        return $this->classMemberships()
+            ->where('class_id', $classroom->getKey())
+            ->where('status', MemberStatus::Active->value)
+            ->first();
+    }
+
+    public function isActiveMemberOf(Classroom $classroom): bool
+    {
+        return $this->activeMembershipFor($classroom) !== null;
+    }
+
+    public function isAdminOf(Classroom $classroom): bool
+    {
+        $membership = $this->activeMembershipFor($classroom);
+
+        return $membership !== null && $membership->role === MemberRole::Admin;
     }
 }
