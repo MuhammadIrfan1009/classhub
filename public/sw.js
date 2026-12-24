@@ -1,4 +1,4 @@
-const CACHE_NAME = 'classhub-static-v2';
+const CACHE_NAME = 'classhub-static-v3';
 const OFFLINE_URL = '/offline.html';
 
 function isAllowedPath(pathname) {
@@ -71,6 +71,63 @@ self.addEventListener('fetch', (event) => {
             }
 
             return response;
+        })
+    );
+});
+
+self.addEventListener('push', (event) => {
+    let payload;
+
+    try {
+        payload = event.data?.json();
+    } catch (error) {
+        console.error('Payload Web Push CLASSHUB tidak valid.', error);
+        return;
+    }
+
+    if (!payload || typeof payload.title !== 'string' || typeof payload.body !== 'string') {
+        console.error('Payload Web Push CLASSHUB tidak memiliki judul atau isi.');
+        return;
+    }
+
+    event.waitUntil(self.registration.showNotification(payload.title, {
+        body: payload.body,
+        data: { url: payload.url },
+    }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    const url = event.notification.data?.url;
+    if (typeof url !== 'string') {
+        console.error('Tujuan notifikasi CLASSHUB tidak tersedia.');
+        return;
+    }
+
+    let target;
+    try {
+        target = new URL(url, self.location.origin);
+    } catch (error) {
+        console.error('Tujuan notifikasi CLASSHUB tidak valid.', error);
+        return;
+    }
+
+    if (target.origin !== self.location.origin
+        || !['http:', 'https:'].includes(target.protocol)) {
+        return;
+    }
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clients) => {
+            const currentClient = clients.find((client) => new URL(client.url).origin === self.location.origin);
+            if (currentClient) {
+                await currentClient.navigate(target.href);
+
+                return currentClient.focus();
+            }
+
+            return self.clients.openWindow(target.href);
         })
     );
 });

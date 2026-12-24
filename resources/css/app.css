@@ -27,6 +27,11 @@
     a[href],
     summary,
     select,
+    input[type='checkbox'],
+    input[type='radio'],
+    label[for],
+    label:has(input[type='checkbox']),
+    label:has(input[type='radio']),
     [role='button']:not([aria-disabled='true']) {
         cursor: pointer;
     }

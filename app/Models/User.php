@@ -51,6 +51,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(ClassMember::class);
     }
 
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
+
     public function classes(): BelongsToMany
     {
         return $this->belongsToMany(Classroom::class, 'class_members', 'user_id', 'class_id')

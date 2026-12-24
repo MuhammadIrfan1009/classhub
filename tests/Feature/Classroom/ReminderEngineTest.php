@@ -18,6 +18,7 @@ use App\Enums\AnnouncementPriority;
 use App\Enums\EventType;
 use App\Enums\MemberRole;
 use App\Enums\MemberStatus;
+use App\Enums\NotificationChannel;
 use App\Enums\NotificationStatus;
 use App\Enums\NotificationType;
 use App\Enums\ReminderSubject;
@@ -26,6 +27,7 @@ use App\Jobs\SendNotificationJob;
 use App\Models\ClassMember;
 use App\Models\Notification;
 use App\Models\NotificationLog;
+use App\Models\NotificationSetting;
 use App\Models\ReminderRule;
 use App\Models\User;
 use App\Services\Notification\ReminderEngine;
@@ -351,6 +353,104 @@ test('klaim atomik mencegah dua worker mengirim ganda dan status sending macet d
 
     Artisan::call('classhub:process-reminders');
     expect($stuck->fresh()->status)->toBe(NotificationStatus::Unknown);
+});
+
+test('notifikasi Web Push tanpa perangkat aktif berakhir cancelled', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-10-10 08:00:00', 'Asia/Jakarta'));
+    ['admin' => $admin, 'classroom' => $classroom, 'courseA' => $courseA] = setupReminderEnv();
+
+    Queue::fake();
+    config(['classhub.notification_channel' => NotificationChannel::WebPush->value]);
+
+    $task = app(CreateTask::class)->execute($classroom, $courseA, $admin, [
+        'title' => 'Tugas tanpa perangkat',
+        'description' => null,
+        'notes' => null,
+        'lecturer_name' => null,
+        'assigned_on' => '2026-10-10',
+        'deadline_at' => CarbonImmutable::parse('2026-10-20 08:00:00', 'Asia/Jakarta')->utc(),
+        'submission_url' => null,
+    ], [], true);
+
+    $notification = Notification::query()
+        ->where('source_id', $task->getKey())
+        ->where('user_id', $admin->getKey())
+        ->where('type', NotificationType::TaskCreated->value)
+        ->firstOrFail();
+
+    app()->call([new SendNotificationJob($notification->getKey()), 'handle']);
+
+    expect($notification->fresh()->status)->toBe(NotificationStatus::Cancelled);
+});
+
+test('notifikasi dengan kanal log tetap memakai kanal tersimpan setelah konfigurasi berubah', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-10-10 08:00:00', 'Asia/Jakarta'));
+    ['admin' => $admin, 'classroom' => $classroom, 'courseA' => $courseA] = setupReminderEnv();
+
+    Queue::fake();
+    config(['classhub.notification_channel' => NotificationChannel::Log->value]);
+
+    $task = app(CreateTask::class)->execute($classroom, $courseA, $admin, [
+        'title' => 'Tugas kanal tersimpan',
+        'description' => null,
+        'notes' => null,
+        'lecturer_name' => null,
+        'assigned_on' => '2026-10-10',
+        'deadline_at' => CarbonImmutable::parse('2026-10-20 08:00:00', 'Asia/Jakarta')->utc(),
+        'submission_url' => null,
+    ], [], true);
+
+    $notification = Notification::query()
+        ->where('source_id', $task->getKey())
+        ->where('user_id', $admin->getKey())
+        ->where('type', NotificationType::TaskCreated->value)
+        ->firstOrFail();
+
+    config(['classhub.notification_channel' => NotificationChannel::WebPush->value]);
+    app()->call([new SendNotificationJob($notification->getKey()), 'handle']);
+
+    expect($notification->fresh()->status)->toBe(NotificationStatus::Sent);
+});
+
+test('job memeriksa ulang preferensi anggota setelah notifikasi masuk antrean', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-10-10 08:00:00', 'Asia/Jakarta'));
+    ['admin' => $admin, 'classroom' => $classroom, 'courseA' => $courseA] = setupReminderEnv();
+
+    Queue::fake();
+    $task = app(CreateTask::class)->execute($classroom, $courseA, $admin, [
+        'title' => 'Tugas preferensi berubah',
+        'description' => null,
+        'notes' => null,
+        'lecturer_name' => null,
+        'assigned_on' => '2026-10-10',
+        'deadline_at' => CarbonImmutable::parse('2026-10-20 08:00:00', 'Asia/Jakarta')->utc(),
+        'submission_url' => null,
+    ], [], true);
+
+    $notification = Notification::query()
+        ->where('source_id', $task->getKey())
+        ->where('user_id', $admin->getKey())
+        ->where('type', NotificationType::TaskCreated->value)
+        ->firstOrFail();
+    $membership = ClassMember::query()
+        ->where('class_id', $classroom->getKey())
+        ->where('user_id', $admin->getKey())
+        ->firstOrFail();
+    $settings = new NotificationSetting;
+    $settings->forceFill([
+        'class_id' => $classroom->getKey(),
+        'class_member_id' => $membership->getKey(),
+        'push_enabled' => true,
+        'notify_tasks' => false,
+        'notify_announcements' => true,
+        'notify_events' => true,
+        'reminders_enabled' => true,
+    ])->save();
+    $notification->forceFill(['status' => NotificationStatus::Queued])->save();
+
+    app()->call([new SendNotificationJob($notification->getKey()), 'handle']);
+
+    expect($notification->fresh()->status)->toBe(NotificationStatus::Cancelled);
 });
 
 test('gagal kirim dicoba maksimal 3 kali lalu ditandai failed', function () {

@@ -3,7 +3,11 @@
 namespace App\Providers;
 
 use App\Contracts\NotificationChannelDriver;
+use App\Contracts\WebPushTransport;
+use App\Listeners\RemovePushSubscriptionOnLogout;
 use App\Services\Notification\LogNotificationChannel;
+use App\Services\Notification\MinishlinkWebPushTransport;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -11,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(NotificationChannelDriver::class, LogNotificationChannel::class);
+        $this->app->bind(WebPushTransport::class, MinishlinkWebPushTransport::class);
     }
 
     /**
@@ -29,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading(! $this->app->isProduction());
+        Event::listen(Logout::class, RemovePushSubscriptionOnLogout::class);
 
         RateLimiter::for('join-class', function (Request $request) {
             return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());

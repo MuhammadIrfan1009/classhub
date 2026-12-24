@@ -2,18 +2,22 @@
 
 namespace App\Jobs;
 
-use App\Contracts\NotificationChannelDriver;
+use App\Enums\NotificationChannel;
 use App\Enums\MemberStatus;
 use App\Enums\NotificationStatus;
 use App\Enums\NotificationType;
 use App\Enums\ReminderSubject;
 use App\Enums\TaskStatus;
+use App\Exceptions\NoPushSubscriptions;
 use App\Models\Announcement;
 use App\Models\ClassMember;
 use App\Models\Event;
 use App\Models\Notification;
 use App\Models\NotificationLog;
+use App\Models\PushSubscription;
 use App\Models\Task;
+use App\Services\Notification\NotificationChannelManager;
+use App\Services\Notification\NotificationPreferenceService;
 use App\Services\Notification\ReminderEngine;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -29,7 +33,11 @@ class SendNotificationJob implements ShouldQueue
 
     public function __construct(public int $notificationId) {}
 
-    public function handle(NotificationChannelDriver $driver, ReminderEngine $engine): void
+    public function handle(
+        NotificationChannelManager $channels,
+        NotificationPreferenceService $preferences,
+        ReminderEngine $engine,
+    ): void
     {
         $claimed = Notification::query()
             ->whereKey($this->notificationId)
@@ -50,6 +58,16 @@ class SendNotificationJob implements ShouldQueue
         }
 
         $cancelReason = $this->validateBeforeSend($notification, $engine);
+        if ($cancelReason === null && ! $preferences->isEnabled($notification)) {
+            $cancelReason = 'Preferensi notifikasi penerima tidak mengizinkan pengiriman.';
+        }
+
+        if ($cancelReason === null
+            && $notification->channel === NotificationChannel::WebPush
+            && ! PushSubscription::query()->where('user_id', $notification->user_id)->exists()) {
+            $cancelReason = 'Penerima tidak memiliki perangkat push aktif.';
+        }
+
         if ($cancelReason !== null) {
             $notification->forceFill(['status' => NotificationStatus::Cancelled])->save();
 
@@ -64,6 +82,7 @@ class SendNotificationJob implements ShouldQueue
         }
 
         try {
+            $driver = $channels->for($notification->channel);
             $messageId = $driver->send($notification);
 
             $notification->forceFill([
@@ -78,6 +97,17 @@ class SendNotificationJob implements ShouldQueue
                 detail: 'Notifikasi terkirim.',
                 providerCode: 'ok',
             );
+        } catch (NoPushSubscriptions) {
+            $notification->forceFill(['status' => NotificationStatus::Cancelled])->save();
+
+            NotificationLog::record(
+                classId: $notification->class_id,
+                notificationId: $notification->getKey(),
+                status: NotificationStatus::Cancelled,
+                detail: 'Penerima tidak memiliki perangkat push aktif.',
+            );
+
+            return;
         } catch (Throwable) {
             $isFinalAttempt = $notification->attempts >= $this->tries;
 

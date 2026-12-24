@@ -73,6 +73,9 @@ function createWorkerHarness({ fetchImplementation = async () => ({
     const cacheStorage = new Map();
     const deletedCaches = [];
     const fetchCalls = [];
+    const shownNotifications = [];
+    const openedWindows = [];
+    let activeClients = [];
     let skipWaitingCalled = false;
     let clientsClaimed = false;
 
@@ -115,6 +118,18 @@ function createWorkerHarness({ fetchImplementation = async () => ({
             async claim() {
                 clientsClaimed = true;
             },
+            async matchAll() {
+                return activeClients;
+            },
+            async openWindow(url) {
+                openedWindows.push(url);
+            },
+        },
+        registration: {
+            showNotification(title, options) {
+                shownNotifications.push({ title, options });
+                return Promise.resolve();
+            },
         },
         addEventListener(type, callback) {
             handlers[type] = callback;
@@ -141,6 +156,11 @@ function createWorkerHarness({ fetchImplementation = async () => ({
         cacheStorage,
         deletedCaches,
         fetchCalls,
+        shownNotifications,
+        openedWindows,
+        setActiveClients(clients) {
+            activeClients = clients;
+        },
         get skipWaitingCalled() {
             return skipWaitingCalled;
         },
@@ -316,7 +336,7 @@ test('service worker hanya menangani GET pada allowlist statis', async () => {
     assert.equal(dispatchFetch(worker.handlers.fetch, '/logout', 'POST'), null);
     assert.equal(worker.fetchCalls.length, allowed.length - 1);
 
-    const cache = worker.cacheStorage.get('classhub-static-v2');
+    const cache = worker.cacheStorage.get('classhub-static-v3');
     const cacheUrls = await cache.keys();
     assert.equal(cacheUrls.length, allowed.length);
     assert.ok(cacheUrls.every((url) => {
@@ -343,7 +363,7 @@ test('navigasi GET memakai respons jaringan tanpa menyimpan halaman kelas', asyn
 
     assert.equal(response, networkResponse);
     assert.equal(worker.fetchCalls.length, 1);
-    const cacheUrls = await worker.cacheStorage.get('classhub-static-v2').keys();
+    const cacheUrls = await worker.cacheStorage.get('classhub-static-v3').keys();
     assert.deepEqual(cacheUrls, [`${origin}/offline.html`]);
     assert.ok(!cacheUrls.some((url) => new URL(url).pathname === '/kelas'));
 });
@@ -356,7 +376,7 @@ test('navigasi GET mengabaikan salinan halaman kelas yang ada di cache', async (
     });
     const installPromise = new Promise((resolve) => worker.handlers.install({ waitUntil: resolve }));
     await installPromise;
-    const cache = worker.cacheStorage.get('classhub-static-v2');
+    const cache = worker.cacheStorage.get('classhub-static-v3');
     await cache.put(`${origin}/kelas`, cachedResponse);
 
     const response = await dispatchFetch(worker.handlers.fetch, '/kelas', 'GET', 'navigate');
@@ -378,7 +398,7 @@ test('navigasi GET offline memakai halaman offline dari cache', async () => {
     const response = await dispatchFetch(worker.handlers.fetch, '/kelas', 'GET', 'navigate');
 
     assert.deepEqual(response, { cached: '/offline.html' });
-    const cacheUrls = await worker.cacheStorage.get('classhub-static-v2').keys();
+    const cacheUrls = await worker.cacheStorage.get('classhub-static-v3').keys();
     assert.deepEqual(cacheUrls, [`${origin}/offline.html`]);
     assert.ok(!cacheUrls.some((url) => new URL(url).pathname === '/kelas'));
 });
@@ -395,23 +415,77 @@ test('navigasi GET meneruskan respons HTTP error dari server', async () => {
         const response = await dispatchFetch(worker.handlers.fetch, '/kelas/12', 'GET', 'navigate');
 
         assert.equal(response, networkResponse);
-        const cacheUrls = await worker.cacheStorage.get('classhub-static-v2').keys();
+        const cacheUrls = await worker.cacheStorage.get('classhub-static-v3').keys();
         assert.deepEqual(cacheUrls, [`${origin}/offline.html`]);
     }
 });
 
 test('service worker menghapus cache statis lama dan mempertahankan cache di luar namespace', async () => {
     const worker = createWorkerHarness();
-    worker.cacheStorage.set('classhub-static-v1', new Map());
+    worker.cacheStorage.set('classhub-static-v2', new Map());
     worker.cacheStorage.set('other-application-cache', new Map());
 
     let activationPromise;
     worker.handlers.activate({ waitUntil(promise) { activationPromise = promise; } });
     await activationPromise;
 
-    assert.deepEqual(worker.deletedCaches, ['classhub-static-v1']);
+    assert.deepEqual(worker.deletedCaches, ['classhub-static-v2']);
     assert.equal(worker.clientsClaimed, true);
     assert.deepEqual([...worker.cacheStorage.keys()], ['other-application-cache']);
+});
+
+test('service worker menampilkan push tanpa data pribadi dan klik hanya membuka halaman satu situs', async () => {
+    const worker = createWorkerHarness();
+    const payload = {
+        title: 'Pengingat CLASSHUB',
+        body: 'Buka CLASSHUB untuk melihat detail.',
+        url: '/kelas/12/tugas/4',
+    };
+    let pushPromise;
+    worker.handlers.push({
+        data: { json: () => payload },
+        waitUntil(promise) {
+            pushPromise = promise;
+        },
+    });
+    await pushPromise;
+
+    assert.deepEqual(JSON.parse(JSON.stringify(worker.shownNotifications)), [{
+        title: payload.title,
+        options: {
+            body: payload.body,
+            data: { url: payload.url },
+        },
+    }]);
+
+    let clickPromise;
+    let closed = false;
+    worker.handlers.notificationclick({
+        notification: {
+            data: { url: payload.url },
+            close() {
+                closed = true;
+            },
+        },
+        waitUntil(promise) {
+            clickPromise = promise;
+        },
+    });
+    await clickPromise;
+
+    assert.equal(closed, true);
+    assert.deepEqual(worker.openedWindows, [`${origin}${payload.url}`]);
+
+    worker.handlers.notificationclick({
+        notification: {
+            data: { url: 'https://outside.example/path' },
+            close() {},
+        },
+        waitUntil() {
+            assert.fail('Cross-origin click must not open a window.');
+        },
+    });
+    assert.deepEqual(worker.openedWindows, [`${origin}${payload.url}`]);
 });
 
 test('halaman offline tidak menyertakan data pengguna atau token CSRF', async () => {

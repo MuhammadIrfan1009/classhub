@@ -14,4 +14,12 @@ return [
     'notification_stale_hours' => (int) env('CLASSHUB_NOTIFICATION_STALE_HOURS', 24),
 
     'notification_sending_timeout_minutes' => (int) env('CLASSHUB_NOTIFICATION_SENDING_TIMEOUT_MINUTES', 15),
+
+    'notification_channel' => env('CLASSHUB_NOTIFICATION_CHANNEL', 'log'),
+
+    'web_push' => [
+        'subject' => env('WEB_PUSH_VAPID_SUBJECT'),
+        'public_key' => env('WEB_PUSH_VAPID_PUBLIC_KEY'),
+        'private_key' => env('WEB_PUSH_VAPID_PRIVATE_KEY'),
+    ],
 ];

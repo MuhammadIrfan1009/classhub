@@ -11,6 +11,9 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\JoinClassroomController;
+use App\Http\Controllers\NotificationSettingsController;
+use App\Http\Controllers\ProfileSettingsController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReminderRuleController;
 use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\TaskController;
@@ -126,7 +129,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('/pengingat', [ReminderRuleController::class, 'update'])->name('classes.reminders.update');
         });
 
-    Route::get('/pengaturan-saya', function () {
-        return view('settings.profile');
-    })->name('profile.edit');
+    Route::get('/pengaturan-saya', ProfileSettingsController::class)->name('profile.edit');
+    Route::patch('/pengaturan-saya/notifikasi/{membership}', [NotificationSettingsController::class, 'update'])
+        ->whereNumber('membership')
+        ->name('profile.notifications.update');
+    Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])->name('push-subscriptions.store');
+    Route::delete('/push-subscriptions/current', [PushSubscriptionController::class, 'destroyCurrent'])->name('push-subscriptions.destroy-current');
+    Route::post('/push-subscriptions/test', [PushSubscriptionController::class, 'sendTest'])->name('push-subscriptions.test');
 });

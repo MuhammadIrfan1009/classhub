@@ -48,4 +48,9 @@ class Notification extends Model
     {
         return $this->hasMany(NotificationLog::class, 'notification_id');
     }
+
+    public function deliveries(): HasMany
+    {
+        return $this->hasMany(NotificationDelivery::class, 'notification_id');
+    }
 }

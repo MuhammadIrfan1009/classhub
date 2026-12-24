@@ -385,7 +385,7 @@ class ReminderEngine
             ->where('status', MemberStatus::Active->value)
             ->pluck('user_id');
 
-        $channel = NotificationChannel::Log->value;
+        $channel = NotificationChannel::from((string) config('classhub.notification_channel', 'log'))->value;
         $now = now()->toImmutable();
         $encodedPayload = json_encode($payload, JSON_THROW_ON_ERROR);
 
