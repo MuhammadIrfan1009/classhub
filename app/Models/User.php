@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AnnouncementPriority;
 use App\Enums\MemberRole;
 use App\Enums\MemberStatus;
 use Database\Factories\UserFactory;
@@ -106,5 +107,31 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         return $this->isAdminOf($classroom) || $this->isPjOf($course);
+    }
+
+    public function canManageAnnouncement(Announcement $announcement): bool
+    {
+        $classroom = $announcement->classroom;
+        $semester = $announcement->semester;
+
+        if ($classroom === null || ! $classroom->isActive() || $semester === null || $semester->isArchived()) {
+            return false;
+        }
+
+        if ($this->isAdminOf($classroom)) {
+            return true;
+        }
+
+        if ($announcement->course_id === null || $announcement->course === null || $announcement->course->isArchived()) {
+            return false;
+        }
+
+        if (! $announcement->category->allowedForPj()
+            || $announcement->is_pinned
+            || $announcement->priority === AnnouncementPriority::Emergency) {
+            return false;
+        }
+
+        return $this->isPjOf($announcement->course);
     }
 }

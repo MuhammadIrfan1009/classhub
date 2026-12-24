@@ -17,6 +17,35 @@
                 </div>
             @endif
 
+            @if ($highlightedAnnouncements->isNotEmpty())
+                <section aria-label="Pengumuman penting dan disematkan" class="space-y-3">
+                    @foreach ($highlightedAnnouncements as $item)
+                        <article class="rounded-xl border p-4 {{ $item->priority->badgeClasses() }}">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                                    @if ($item->is_pinned)
+                                        <span>Disematkan</span>
+                                    @endif
+                                    <span>{{ $item->priority->label() }}</span>
+                                    <span>· {{ $item->category->label() }}</span>
+                                    @if ($item->course)
+                                        <span>· {{ $item->course->name }}</span>
+                                    @endif
+                                </div>
+                                <a
+                                    href="{{ route('classes.announcements.show', [$classroom, $item]) }}"
+                                    class="text-xs font-semibold underline"
+                                >
+                                    Baca selengkapnya
+                                </a>
+                            </div>
+                            <h2 class="mt-1.5 text-base font-bold">{{ $item->title }}</h2>
+                            <p class="mt-1 line-clamp-2 whitespace-pre-line text-sm">{{ $item->body }}</p>
+                        </article>
+                    @endforeach
+                </section>
+            @endif
+
             <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">
                 <div class="flex flex-wrap items-start gap-4">
                     @if ($classroom->photo_path)
@@ -129,13 +158,51 @@
                 </section>
 
                 <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">
-                    <h2 class="text-lg font-semibold">Pengumuman Terbaru</h2>
-                    <div class="mt-4 rounded-lg border border-dashed border-slate-300 bg-canvas p-5 text-center dark:border-slate-700 dark:bg-canvas-dark">
-                        <p class="text-sm font-medium">Belum ada pengumuman</p>
-                        <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                            Pengumuman penting dan informasi kelas akan tampil di bagian ini.
-                        </p>
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-lg font-semibold">Pengumuman Terbaru</h2>
+                        <a
+                            href="{{ route('classes.announcements.index', $classroom) }}"
+                            class="text-xs font-medium text-brand hover:underline dark:text-brand-dark"
+                        >
+                            Lihat semua
+                        </a>
                     </div>
+
+                    @if ($recentAnnouncements->isEmpty())
+                        <div class="mt-4 rounded-lg border border-dashed border-slate-300 bg-canvas p-5 text-center dark:border-slate-700 dark:bg-canvas-dark">
+                            <p class="text-sm font-medium">Belum ada pengumuman</p>
+                            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                                Pengumuman penting dan informasi kelas akan tampil di bagian ini.
+                            </p>
+                        </div>
+                    @else
+                        <ul class="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+                            @foreach ($recentAnnouncements as $announcement)
+                                <li class="py-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <a
+                                            href="{{ route('classes.announcements.show', [$classroom, $announcement]) }}"
+                                            class="font-medium text-ink hover:text-brand dark:text-ink-dark dark:hover:text-brand-dark"
+                                        >
+                                            {{ $announcement->title }}
+                                        </a>
+                                        <span class="rounded-md border px-2 py-0.5 text-xs font-medium {{ $announcement->priority->badgeClasses() }}">
+                                            {{ $announcement->priority->label() }}
+                                        </span>
+                                    </div>
+                                    <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                                        {{ $announcement->category->label() }}
+                                        @if ($announcement->course)
+                                            · {{ $announcement->course->name }}
+                                        @endif
+                                        @if ($announcement->effectivePublishedAt())
+                                            · <span class="tabular-nums">{{ $announcement->effectivePublishedAt()->timezone(config('classhub.timezone'))->format('d M Y H:i') }}</span> WIB
+                                        @endif
+                                    </p>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </section>
             </div>
 

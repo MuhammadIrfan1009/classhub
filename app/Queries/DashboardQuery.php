@@ -2,8 +2,10 @@
 
 namespace App\Queries;
 
+use App\Enums\AnnouncementPriority;
 use App\Enums\TaskStatus;
 use App\Models\ActivityLog;
+use App\Models\Announcement;
 use App\Models\Classroom;
 use App\Models\Semester;
 use App\Models\Task;
@@ -16,6 +18,8 @@ class DashboardQuery
      * @return array{
      *     classroom: Classroom,
      *     activeSemester: Semester|null,
+     *     highlightedAnnouncements: Collection<int, Announcement>,
+     *     recentAnnouncements: Collection<int, Announcement>,
      *     upcomingTasks: Collection<int, Task>,
      *     activeMembersCount: int,
      *     isAdmin: bool,
@@ -28,8 +32,35 @@ class DashboardQuery
         $activeSemester = $classroom->activeSemester()->first();
         $isAdmin = $user->isAdminOf($classroom);
 
+        $highlightedAnnouncements = collect();
+        $recentAnnouncements = collect();
         $upcomingTasks = collect();
+
         if ($activeSemester !== null) {
+            $highlightedAnnouncements = Announcement::query()
+                ->where('class_id', $classroom->getKey())
+                ->where('semester_id', $activeSemester->getKey())
+                ->visibleToMembers()
+                ->where(function ($q): void {
+                    $q->where('is_pinned', true)
+                        ->orWhere('priority', AnnouncementPriority::Emergency->value);
+                })
+                ->with('course')
+                ->orderByDesc('is_pinned')
+                ->orderByEffectivePublish()
+                ->limit(5)
+                ->get();
+
+            $recentAnnouncements = Announcement::query()
+                ->where('class_id', $classroom->getKey())
+                ->where('semester_id', $activeSemester->getKey())
+                ->visibleToMembers()
+                ->with('course')
+                ->orderByDesc('is_pinned')
+                ->orderByEffectivePublish()
+                ->limit(5)
+                ->get();
+
             $upcomingTasks = Task::query()
                 ->where('class_id', $classroom->getKey())
                 ->where('status', TaskStatus::Published->value)
@@ -61,6 +92,8 @@ class DashboardQuery
         return [
             'classroom' => $classroom,
             'activeSemester' => $activeSemester,
+            'highlightedAnnouncements' => $highlightedAnnouncements,
+            'recentAnnouncements' => $recentAnnouncements,
             'upcomingTasks' => $upcomingTasks,
             'activeMembersCount' => (int) $classroom->active_members_count,
             'isAdmin' => $isAdmin,
@@ -102,6 +135,11 @@ class DashboardQuery
             'task.published' => "{$actor} menerbitkan tugas.",
             'task.updated' => "{$actor} memperbarui tugas.",
             'task.archived' => "{$actor} mengarsipkan tugas.",
+            'announcement.created' => "{$actor} membuat draf pengumuman baru.",
+            'announcement.scheduled' => "{$actor} menjadwalkan pengumuman.",
+            'announcement.published' => "{$actor} menerbitkan pengumuman.",
+            'announcement.updated' => "{$actor} memperbarui pengumuman.",
+            'announcement.archived' => "{$actor} mengarsipkan pengumuman.",
             default => "{$actor} melakukan perubahan pada data kelas.",
         };
     }

@@ -3,7 +3,9 @@
 namespace App\Actions\Semester;
 
 use App\Actions\ActivityLog\RecordActivityLog;
+use App\Enums\AnnouncementStatus;
 use App\Enums\SemesterStatus;
+use App\Models\Announcement;
 use App\Models\Classroom;
 use App\Models\Course;
 use App\Models\CourseAssignment;
@@ -75,6 +77,15 @@ class ActivateSemester
                         ->whereNull('ended_at')
                         ->update(['ended_at' => now(), 'updated_at' => now()]);
                 }
+
+                Announcement::query()
+                    ->where('class_id', $lockedClass->getKey())
+                    ->where('semester_id', $currentActive->getKey())
+                    ->where('status', AnnouncementStatus::Scheduled->value)
+                    ->where(function ($q): void {
+                        $q->whereNull('publish_at')->orWhere('publish_at', '>', now());
+                    })
+                    ->update(['status' => AnnouncementStatus::Archived->value, 'updated_at' => now()]);
             }
 
             $lockedTarget->forceFill([

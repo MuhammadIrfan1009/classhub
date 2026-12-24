@@ -75,5 +75,11 @@ return [
         'attachments.*.title' => 'judul lampiran',
         'attachments.*.url' => 'tautan lampiran',
         'attachments.*.file' => 'berkas lampiran',
+        'category' => 'kategori',
+        'priority' => 'prioritas',
+        'body' => 'isi pengumuman',
+        'publish_mode' => 'mode publikasi',
+        'publish_at' => 'waktu publikasi',
+        'important_date' => 'tanggal penting',
     ],
 ];

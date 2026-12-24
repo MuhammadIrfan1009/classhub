@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\ClassMemberController;
 use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\CourseAssignmentController;
@@ -83,6 +84,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/tugas/{task}/arsipkan', [TaskController::class, 'confirmArchive'])->name('classes.tasks.archive.confirm');
             Route::patch('/tugas/{task}/arsipkan', [TaskController::class, 'archive'])->name('classes.tasks.archive');
             Route::get('/tugas/{task}/lampiran/{attachment}', [TaskController::class, 'downloadAttachment'])->name('classes.tasks.attachments.download');
+
+            Route::get('/pengumuman', [AnnouncementController::class, 'index'])->name('classes.announcements.index');
+            Route::get('/pengumuman/buat', [AnnouncementController::class, 'create'])->name('classes.announcements.create');
+            Route::post('/pengumuman', [AnnouncementController::class, 'store'])->name('classes.announcements.store');
+            Route::get('/pengumuman/{announcement}', [AnnouncementController::class, 'show'])->name('classes.announcements.show');
+            Route::get('/pengumuman/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('classes.announcements.edit');
+            Route::put('/pengumuman/{announcement}', [AnnouncementController::class, 'update'])->name('classes.announcements.update');
+            Route::patch('/pengumuman/{announcement}/terbitkan', [AnnouncementController::class, 'publish'])->name('classes.announcements.publish');
+            Route::get('/pengumuman/{announcement}/arsipkan', [AnnouncementController::class, 'confirmArchive'])->name('classes.announcements.archive.confirm');
+            Route::patch('/pengumuman/{announcement}/arsipkan', [AnnouncementController::class, 'archive'])->name('classes.announcements.archive');
+            Route::get('/pengumuman/{announcement}/lampiran/{attachment}', [AnnouncementController::class, 'downloadAttachment'])->name('classes.announcements.attachments.download');
         });
 
     Route::get('/pengaturan-saya', function () {
