@@ -206,6 +206,56 @@
                 </section>
             </div>
 
+            @if ($upcomingEvents->isNotEmpty())
+                <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-lg font-semibold">Acara &amp; Hitung Mundur</h2>
+                        <a
+                            href="{{ route('classes.events.index', $classroom) }}"
+                            class="text-xs font-medium text-brand hover:underline dark:text-brand-dark"
+                        >
+                            Lihat semua
+                        </a>
+                    </div>
+
+                    <ul class="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+                        @foreach ($upcomingEvents as $event)
+                            @php
+                                $eventEndMs = $event->ends_at !== null
+                                    ? $event->ends_at->getTimestampMs()
+                                    : $event->effectiveEndsAt()->getTimestampMs() + 1;
+                            @endphp
+                            <li class="py-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <a
+                                            href="{{ route('classes.events.show', [$classroom, $event]) }}"
+                                            class="font-medium text-ink hover:text-brand dark:text-ink-dark dark:hover:text-brand-dark"
+                                        >
+                                            {{ $event->title }}
+                                        </a>
+                                        <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                                            {{ $event->type->label() }}
+                                            @if ($event->course)
+                                                · {{ $event->course->name }}
+                                            @endif
+                                            · <span class="tabular-nums">{{ $event->starts_at->timezone(config('classhub.timezone'))->format('d M Y H:i') }}</span> WIB
+                                        </p>
+                                    </div>
+                                    <x-countdown
+                                        :target-ms="$event->starts_at->getTimestampMs()"
+                                        :end-ms="$eventEndMs"
+                                        expired-text="Berlangsung"
+                                        finished-text="Selesai"
+                                        :compact="true"
+                                    />
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
             @if ($isAdmin && $recentActivities !== null)
                 <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">
                     <h2 class="text-lg font-semibold">Aktivitas Terbaru</h2>

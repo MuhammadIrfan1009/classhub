@@ -78,4 +78,9 @@ class Course extends Model
     {
         return $this->hasMany(Document::class, 'course_id');
     }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class, 'course_id');
+    }
 }

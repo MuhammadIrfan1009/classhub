@@ -104,4 +104,9 @@ class Classroom extends Model
     {
         return $this->hasMany(Document::class, 'class_id');
     }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class, 'class_id');
+    }
 }

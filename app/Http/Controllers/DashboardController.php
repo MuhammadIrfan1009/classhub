@@ -23,6 +23,7 @@ class DashboardController extends Controller
             'highlightedAnnouncements' => $data['highlightedAnnouncements'],
             'recentAnnouncements' => $data['recentAnnouncements'],
             'upcomingTasks' => $data['upcomingTasks'],
+            'upcomingEvents' => $data['upcomingEvents'],
             'membership' => $request->attributes->get('class_membership'),
             'activeMembersCount' => $data['activeMembersCount'],
             'isAdmin' => $data['isAdmin'],

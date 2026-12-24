@@ -53,6 +53,12 @@
                 >
                     Dokumen
                 </a>
+                <a
+                    href="{{ route('classes.events.index', $classroom) }}"
+                    class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-brand-dark {{ $active === 'events' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
+                >
+                    Acara
+                </a>
 
                 @if ($isAdmin)
                     <div class="pt-3">
@@ -163,6 +169,12 @@
                     class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{ $active === 'documents' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
                 >
                     Dokumen
+                </a>
+                <a
+                    href="{{ route('classes.events.index', $classroom) }}"
+                    class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{ $active === 'events' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
+                >
+                    Acara
                 </a>
                 @if ($isAdmin)
                     <a

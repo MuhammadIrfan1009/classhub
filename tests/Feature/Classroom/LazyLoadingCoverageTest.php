@@ -6,6 +6,7 @@ use App\Actions\Classroom\CreateClassroom;
 use App\Actions\Course\CreateCourse;
 use App\Actions\CourseAssignment\AssignCoursePj;
 use App\Actions\Document\CreateDocument;
+use App\Actions\Event\CreateEvent;
 use App\Actions\Invitation\CreateInvitation;
 use App\Actions\Semester\ActivateSemester;
 use App\Actions\Semester\CreateSemester;
@@ -15,6 +16,7 @@ use App\Enums\AnnouncementCategory;
 use App\Enums\AnnouncementPriority;
 use App\Enums\AttachmentType;
 use App\Enums\DocumentCategory;
+use App\Enums\EventType;
 use App\Enums\MemberRole;
 use App\Enums\MemberStatus;
 use App\Models\ClassMember;
@@ -203,6 +205,27 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
         'url' => 'https://example.com/silabus',
     ]);
 
+    // Minimal 2 acara
+    $event1 = app(CreateEvent::class)->execute($class1, $sem1, $course1, $pj1, [
+        'type' => EventType::Uts->value,
+        'title' => 'UTS Basis Data',
+        'description' => 'Ujian Tengah Semester',
+        'starts_at' => now()->addDays(2),
+        'ends_at' => now()->addDays(2)->addHours(2),
+        'location' => 'Ruang 301',
+        'show_countdown' => true,
+    ]);
+
+    $event2 = app(CreateEvent::class)->execute($class1, $sem1, null, $admin, [
+        'type' => EventType::ClassActivity->value,
+        'title' => 'Rapat Koordinasi Kelas',
+        'description' => null,
+        'starts_at' => now()->subDays(2),
+        'ends_at' => null,
+        'location' => null,
+        'show_countdown' => false,
+    ]);
+
     // 1. Admin GET routes
     $adminRoutes = [
         '/',
@@ -249,6 +272,12 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
         "/kelas/{$class1->id}/dokumen/{$doc1->id}/edit",
         "/kelas/{$class1->id}/dokumen/{$doc1->id}/arsipkan",
         "/kelas/{$class1->id}/dokumen/{$doc1->id}/unduh",
+        "/kelas/{$class1->id}/acara",
+        "/kelas/{$class1->id}/acara?arsip=1",
+        "/kelas/{$class1->id}/acara/buat?semester={$sem2->id}",
+        "/kelas/{$class1->id}/acara/{$event1->id}",
+        "/kelas/{$class1->id}/acara/{$event1->id}/edit",
+        "/kelas/{$class1->id}/acara/{$event1->id}/arsipkan",
     ];
 
     foreach ($adminRoutes as $uri) {
@@ -284,6 +313,11 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
         "/kelas/{$class1->id}/dokumen/{$doc1->id}/edit",
         "/kelas/{$class1->id}/dokumen/{$doc1->id}/arsipkan",
         "/kelas/{$class1->id}/dokumen/{$doc1->id}/unduh",
+        "/kelas/{$class1->id}/acara",
+        "/kelas/{$class1->id}/acara/buat?semester={$sem1->id}",
+        "/kelas/{$class1->id}/acara/{$event1->id}",
+        "/kelas/{$class1->id}/acara/{$event1->id}/edit",
+        "/kelas/{$class1->id}/acara/{$event1->id}/arsipkan",
     ];
 
     foreach ($pjRoutes as $uri) {
@@ -309,6 +343,9 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
         "/kelas/{$class1->id}/pengumuman/{$ann1->id}/lampiran/{$annAttachment->id}",
         "/kelas/{$class1->id}/dokumen",
         "/kelas/{$class1->id}/dokumen/{$doc1->id}/unduh",
+        "/kelas/{$class1->id}/acara",
+        "/kelas/{$class1->id}/acara/{$event1->id}",
+        "/kelas/{$class1->id}/acara/{$event2->id}",
     ];
 
     foreach ($memberRoutes as $uri) {

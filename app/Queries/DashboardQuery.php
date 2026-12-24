@@ -7,6 +7,7 @@ use App\Enums\TaskStatus;
 use App\Models\ActivityLog;
 use App\Models\Announcement;
 use App\Models\Classroom;
+use App\Models\Event;
 use App\Models\Semester;
 use App\Models\Task;
 use App\Models\User;
@@ -21,6 +22,7 @@ class DashboardQuery
      *     highlightedAnnouncements: Collection<int, Announcement>,
      *     recentAnnouncements: Collection<int, Announcement>,
      *     upcomingTasks: Collection<int, Task>,
+     *     upcomingEvents: Collection<int, Event>,
      *     activeMembersCount: int,
      *     isAdmin: bool,
      *     recentActivities: Collection<int, array{summary: string, time: string}>|null
@@ -35,6 +37,7 @@ class DashboardQuery
         $highlightedAnnouncements = collect();
         $recentAnnouncements = collect();
         $upcomingTasks = collect();
+        $upcomingEvents = collect();
 
         if ($activeSemester !== null) {
             $highlightedAnnouncements = Announcement::query()
@@ -70,6 +73,17 @@ class DashboardQuery
                 ->orderBy('deadline_at')
                 ->limit(5)
                 ->get();
+
+            $upcomingEvents = Event::query()
+                ->where('class_id', $classroom->getKey())
+                ->where('semester_id', $activeSemester->getKey())
+                ->where('show_countdown', true)
+                ->where(fn ($q) => $q->whereNull('course_id')->orWhereHas('course', fn ($cq) => $cq->whereNull('archived_at')))
+                ->notFinished()
+                ->with('course')
+                ->orderBy('starts_at')
+                ->limit(5)
+                ->get();
         }
 
         $recentActivities = null;
@@ -95,6 +109,7 @@ class DashboardQuery
             'highlightedAnnouncements' => $highlightedAnnouncements,
             'recentAnnouncements' => $recentAnnouncements,
             'upcomingTasks' => $upcomingTasks,
+            'upcomingEvents' => $upcomingEvents,
             'activeMembersCount' => (int) $classroom->active_members_count,
             'isAdmin' => $isAdmin,
             'recentActivities' => $recentActivities,
@@ -144,6 +159,10 @@ class DashboardQuery
             'document.updated' => "{$actor} memperbarui dokumen.",
             'document.archived' => "{$actor} mengarsipkan dokumen.",
             'document.restored' => "{$actor} memulihkan dokumen dari arsip.",
+            'event.created' => "{$actor} menambahkan acara baru.",
+            'event.updated' => "{$actor} memperbarui acara.",
+            'event.archived' => "{$actor} mengarsipkan acara.",
+            'event.restored' => "{$actor} memulihkan acara dari arsip.",
             default => "{$actor} melakukan perubahan pada data kelas.",
         };
     }

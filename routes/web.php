@@ -7,6 +7,7 @@ use App\Http\Controllers\CourseAssignmentController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\JoinClassroomController;
 use App\Http\Controllers\SemesterController;
@@ -106,6 +107,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::patch('/dokumen/{document}/arsipkan', [DocumentController::class, 'archive'])->name('classes.documents.archive');
             Route::patch('/dokumen/{documentId}/pulihkan', [DocumentController::class, 'restore'])->whereNumber('documentId')->name('classes.documents.restore');
             Route::get('/dokumen/{documentId}/unduh', [DocumentController::class, 'download'])->whereNumber('documentId')->name('classes.documents.download');
+
+            Route::get('/acara', [EventController::class, 'index'])->name('classes.events.index');
+            Route::get('/acara/buat', [EventController::class, 'create'])->name('classes.events.create');
+            Route::post('/acara', [EventController::class, 'store'])->name('classes.events.store');
+            Route::get('/acara/{eventId}', [EventController::class, 'show'])->whereNumber('eventId')->name('classes.events.show');
+            Route::get('/acara/{event}/edit', [EventController::class, 'edit'])->name('classes.events.edit');
+            Route::put('/acara/{event}', [EventController::class, 'update'])->name('classes.events.update');
+            Route::get('/acara/{event}/arsipkan', [EventController::class, 'confirmArchive'])->name('classes.events.archive.confirm');
+            Route::patch('/acara/{event}/arsipkan', [EventController::class, 'archive'])->name('classes.events.archive');
+            Route::patch('/acara/{eventId}/pulihkan', [EventController::class, 'restore'])->whereNumber('eventId')->name('classes.events.restore');
         });
 
     Route::get('/pengaturan-saya', function () {

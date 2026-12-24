@@ -72,45 +72,12 @@
                     </div>
                 </div>
 
-                <div
-                    x-data="{
-                        targetMs: {{ $task->deadline_at->getTimestampMs() }},
-                        text: '',
-                        init() {
-                            this.update();
-                            setInterval(() => this.update(), 1000);
-                        },
-                        update() {
-                            const diff = this.targetMs - Date.now();
-                            if (diff <= 0) {
-                                this.text = 'Tenggat waktu telah lewat';
-                                return;
-                            }
-                            const totalSec = Math.floor(diff / 1000);
-                            const days = Math.floor(totalSec / 86400);
-                            const hours = Math.floor((totalSec % 86400) / 3600);
-                            const mins = Math.floor((totalSec % 3600) / 60);
-                            const secs = totalSec % 60;
-                            const pad = (n) => String(n).padStart(2, '0');
-                            this.text = `${days} hari ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
-                        }
-                    }"
-                    class="mt-5 rounded-lg border border-slate-200 bg-canvas p-4 dark:border-slate-700 dark:bg-canvas-dark"
-                >
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                Hitung Mundur Tenggat Waktu
-                            </p>
-                            <p class="mt-1 text-xl font-bold tabular-nums text-brand dark:text-brand-dark" x-text="text">
-                                Memuat...
-                            </p>
-                        </div>
-                        <p class="text-sm text-slate-600 dark:text-slate-300">
-                            <span class="tabular-nums font-semibold">{{ $task->deadline_at->timezone($timezone)->format('d M Y H:i') }}</span> WIB
-                        </p>
-                    </div>
-                </div>
+                <x-countdown
+                    :target-ms="$task->deadline_at->getTimestampMs()"
+                    label="Hitung Mundur Tenggat Waktu"
+                    expired-text="Tenggat waktu telah lewat"
+                    :formatted-time="$task->deadline_at->timezone($timezone)->format('d M Y H:i') . ' WIB'"
+                />
 
                 @if ($task->description)
                     <div class="mt-5">
