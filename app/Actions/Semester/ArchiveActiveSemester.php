@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Actions\Semester;
+
+use App\Actions\ActivityLog\RecordActivityLog;
+use App\Enums\SemesterStatus;
+use App\Models\Classroom;
+use App\Models\Semester;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class ArchiveActiveSemester
+{
+    public function __construct(private RecordActivityLog $recordActivityLog) {}
+
+    /**
+     * @throws ValidationException
+     */
+    public function execute(Classroom $classroom, Semester $target, User $user): Semester
+    {
+        return DB::transaction(function () use ($classroom, $target, $user): Semester {
+            $lockedClass = Classroom::query()->lockForUpdate()->findOrFail($classroom->getKey());
+
+            if (! $lockedClass->isActive()) {
+                throw ValidationException::withMessages([
+                    'semester' => 'Kelas berstatus nonaktif tidak dapat mengakhiri semester.',
+                ]);
+            }
+
+            $lockedTarget = Semester::query()
+                ->where('class_id', $lockedClass->getKey())
+                ->lockForUpdate()
+                ->findOrFail($target->getKey());
+
+            if (! $lockedTarget->isActive()) {
+                throw ValidationException::withMessages([
+                    'semester' => 'Semester ini sudah tidak aktif. Muat ulang halaman untuk melihat status terbaru.',
+                ]);
+            }
+
+            $lockedTarget->forceFill([
+                'status' => SemesterStatus::Archived,
+                'archived_at' => now(),
+            ])->save();
+
+            $this->recordActivityLog->execute(
+                classroom: $lockedClass,
+                user: $user,
+                action: 'semester.archived',
+                entityType: 'semester',
+                entityId: $lockedTarget->getKey(),
+                changes: ['archived_number' => $lockedTarget->number],
+            );
+
+            return $lockedTarget;
+        });
+    }
+}

@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Enums\ClassStatus;
 use App\Enums\MemberStatus;
+use App\Enums\SemesterStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
@@ -70,5 +72,16 @@ class Classroom extends Model
     public function invitations(): HasMany
     {
         return $this->hasMany(Invitation::class, 'class_id');
+    }
+
+    public function semesters(): HasMany
+    {
+        return $this->hasMany(Semester::class, 'class_id');
+    }
+
+    public function activeSemester(): HasOne
+    {
+        return $this->hasOne(Semester::class, 'class_id')
+            ->where('status', SemesterStatus::Active->value);
     }
 }

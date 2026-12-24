@@ -50,6 +50,36 @@
                         {{ $classroom->description }}
                     </p>
                 @endif
+
+                <div class="mt-4 rounded-lg border border-slate-200 bg-canvas p-4 dark:border-slate-700 dark:bg-canvas-dark">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                Semester Aktif
+                            </p>
+                            @if ($activeSemester)
+                                <p class="mt-1 text-sm font-semibold">
+                                    Semester <span class="tabular-nums">{{ $activeSemester->number }}</span>
+                                    ({{ $activeSemester->term->label() }} {{ $activeSemester->academic_year }})
+                                </p>
+                                <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                                    {{ $activeSemester->starts_on->format('d M Y') }} - {{ $activeSemester->ends_on->format('d M Y') }}
+                                </p>
+                            @else
+                                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                                    Belum ada semester aktif saat ini.
+                                </p>
+                            @endif
+                        </div>
+
+                        <a
+                            href="{{ route('classes.semesters.index', $classroom) }}"
+                            class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:bg-slate-200/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-slate-700 dark:bg-surface-dark dark:text-ink-dark dark:hover:bg-slate-800 dark:focus-visible:outline-brand-dark"
+                        >
+                            Lihat Semester
+                        </a>
+                    </div>
+                </div>
             </section>
 
             <div class="grid gap-6 lg:grid-cols-2">

@@ -5,6 +5,7 @@ use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\JoinClassroomController;
+use App\Http\Controllers\SemesterController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -44,6 +45,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::patch('/anggota/{member}/setujui', [ClassMemberController::class, 'approve'])->name('classes.members.approve');
             Route::patch('/anggota/{member}/tolak', [ClassMemberController::class, 'reject'])->name('classes.members.reject');
             Route::delete('/anggota/{member}', [ClassMemberController::class, 'destroy'])->name('classes.members.destroy');
+
+            Route::get('/semester', [SemesterController::class, 'index'])->name('classes.semesters.index');
+            Route::get('/semester/buat', [SemesterController::class, 'create'])->name('classes.semesters.create');
+            Route::post('/semester', [SemesterController::class, 'store'])->name('classes.semesters.store');
+            Route::get('/semester/{semester}/edit', [SemesterController::class, 'edit'])->name('classes.semesters.edit');
+            Route::put('/semester/{semester}', [SemesterController::class, 'update'])->name('classes.semesters.update');
+            Route::get('/semester/{semester}/aktifkan', [SemesterController::class, 'confirmActivate'])->name('classes.semesters.activate.confirm');
+            Route::patch('/semester/{semester}/aktifkan', [SemesterController::class, 'activate'])->name('classes.semesters.activate');
+            Route::get('/semester/{semester}/akhiri', [SemesterController::class, 'confirmArchive'])->name('classes.semesters.archive.confirm');
+            Route::patch('/semester/{semester}/akhiri', [SemesterController::class, 'archive'])->name('classes.semesters.archive');
         });
 
     Route::get('/pengaturan-saya', function () {

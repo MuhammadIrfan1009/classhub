@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class CreateInvitation
 {
-    private const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    private const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
     public function __construct(private RecordActivityLog $recordActivityLog) {}
 

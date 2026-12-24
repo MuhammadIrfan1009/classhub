@@ -4,6 +4,7 @@ namespace App\Queries;
 
 use App\Models\ActivityLog;
 use App\Models\Classroom;
+use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -12,6 +13,7 @@ class DashboardQuery
     /**
      * @return array{
      *     classroom: Classroom,
+     *     activeSemester: Semester|null,
      *     activeMembersCount: int,
      *     isAdmin: bool,
      *     recentActivities: Collection<int, array{summary: string, time: string}>|null
@@ -20,6 +22,7 @@ class DashboardQuery
     public function for(Classroom $classroom, User $user): array
     {
         $classroom->loadCount('activeMembers');
+        $activeSemester = $classroom->activeSemester()->first();
         $isAdmin = $user->isAdminOf($classroom);
 
         $recentActivities = null;
@@ -41,6 +44,7 @@ class DashboardQuery
 
         return [
             'classroom' => $classroom,
+            'activeSemester' => $activeSemester,
             'activeMembersCount' => (int) $classroom->active_members_count,
             'isAdmin' => $isAdmin,
             'recentActivities' => $recentActivities,
@@ -67,6 +71,10 @@ class DashboardQuery
             'member.rejected' => "{$actor} menolak permintaan bergabung anggota.",
             'member.removed' => "{$actor} mengeluarkan seorang anggota dari kelas.",
             'member.left' => "{$actor} keluar dari kelas.",
+            'semester.created' => "{$actor} menambahkan semester baru.",
+            'semester.updated' => "{$actor} memperbarui data semester.",
+            'semester.activated' => "{$actor} mengaktifkan semester baru.",
+            'semester.archived' => "{$actor} mengakhiri dan mengarsipkan semester aktif.",
             default => "{$actor} melakukan perubahan pada data kelas.",
         };
     }

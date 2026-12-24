@@ -2,6 +2,7 @@
 
 return [
     'accepted' => 'Kolom :attribute harus disetujui.',
+    'after' => 'Kolom :attribute harus berupa tanggal setelah :date.',
     'boolean' => 'Kolom :attribute harus bernilai benar atau salah.',
     'confirmed' => 'Konfirmasi :attribute tidak cocok.',
     'current_password' => 'Kata sandi saat ini tidak sesuai.',
@@ -44,5 +45,10 @@ return [
         'photo' => 'foto kelas',
         'expires_at' => 'waktu kedaluwarsa',
         'max_uses' => 'batas pemakaian',
+        'number' => 'nomor semester',
+        'academic_year' => 'tahun akademik',
+        'term' => 'jenis semester',
+        'starts_on' => 'tanggal mulai',
+        'ends_on' => 'tanggal selesai',
     ],
 ];
