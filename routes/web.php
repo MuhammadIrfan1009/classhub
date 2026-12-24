@@ -11,6 +11,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\JoinClassroomController;
+use App\Http\Controllers\ReminderRuleController;
 use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
@@ -120,6 +121,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::patch('/acara/{eventId}/pulihkan', [EventController::class, 'restore'])->whereNumber('eventId')->name('classes.events.restore');
 
             Route::get('/kalender', [CalendarController::class, 'index'])->name('classes.calendar.index');
+
+            Route::get('/pengingat', [ReminderRuleController::class, 'index'])->name('classes.reminders.index');
+            Route::put('/pengingat', [ReminderRuleController::class, 'update'])->name('classes.reminders.update');
         });
 
     Route::get('/pengaturan-saya', function () {

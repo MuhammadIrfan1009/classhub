@@ -7,6 +7,7 @@ use App\Models\Classroom;
 use App\Models\Course;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\Notification\ReminderEngine;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -25,6 +26,8 @@ class UpdateEvent
         array $data,
     ): Event {
         return DB::transaction(function () use ($classroom, $event, $course, $user, $data): Event {
+            $oldStartsAt = $event->starts_at?->toImmutable();
+
             $event->course_id = $course?->getKey();
             $event->type = $data['type'];
             $event->title = $data['title'];
@@ -47,6 +50,12 @@ class UpdateEvent
                     courseId: $event->course_id,
                     changes: ['fields' => $dirty],
                 );
+            }
+
+            if ($oldStartsAt !== null && ! $oldStartsAt->equalTo($event->starts_at)) {
+                DB::afterCommit(function () use ($event): void {
+                    app(ReminderEngine::class)->triggerEventTimeChanged($event);
+                });
             }
 
             return $event;

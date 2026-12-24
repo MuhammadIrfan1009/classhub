@@ -9,6 +9,7 @@ use App\Models\Task;
 use App\Models\TaskAttachment;
 use App\Models\TaskRevision;
 use App\Models\User;
+use App\Services\Notification\ReminderEngine;
 use App\Support\AttachmentStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -72,6 +73,7 @@ class UpdateTask
 
             return DB::transaction(function () use ($classroom, $task, $user, $data, $preparedAttachments, $removeAttachmentIds): Task {
                 $wasPublished = $task->isPublished();
+                $oldDeadline = $task->deadline_at?->toImmutable();
                 $beforeAttributes = [
                     'title' => $task->title,
                     'description' => $task->description,
@@ -180,6 +182,12 @@ class UpdateTask
                 if ($pathsToDelete !== []) {
                     DB::afterCommit(function () use ($pathsToDelete): void {
                         Storage::disk('local')->delete($pathsToDelete);
+                    });
+                }
+
+                if ($wasPublished && isset($changes['deadline_at']) && $oldDeadline !== null) {
+                    DB::afterCommit(function () use ($task, $oldDeadline): void {
+                        app(ReminderEngine::class)->triggerTaskDeadlineChanged($task, $oldDeadline);
                     });
                 }
 

@@ -282,6 +282,7 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
         "/kelas/{$class1->id}/kalender?tampilan=minggu",
         "/kelas/{$class1->id}/kalender?tampilan=hari",
         "/kelas/{$class1->id}/kalender?tampilan=daftar",
+        "/kelas/{$class1->id}/pengingat",
     ];
 
     foreach ($adminRoutes as $uri) {

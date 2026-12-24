@@ -163,6 +163,7 @@ class DashboardQuery
             'event.updated' => "{$actor} memperbarui acara.",
             'event.archived' => "{$actor} mengarsipkan acara.",
             'event.restored' => "{$actor} memulihkan acara dari arsip.",
+            'reminder_rule.updated' => "{$actor} memperbarui aturan pengingat otomatis.",
             default => "{$actor} melakukan perubahan pada data kelas.",
         };
     }

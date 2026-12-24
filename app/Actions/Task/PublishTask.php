@@ -7,6 +7,7 @@ use App\Enums\TaskStatus;
 use App\Models\Classroom;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\Notification\ReminderEngine;
 use Illuminate\Support\Facades\DB;
 
 class PublishTask
@@ -37,6 +38,10 @@ class PublishTask
                     courseId: $locked->course_id,
                     changes: ['title' => $locked->title],
                 );
+
+                DB::afterCommit(function () use ($locked): void {
+                    app(ReminderEngine::class)->triggerTaskPublished($locked);
+                });
             }
 
             return $locked;

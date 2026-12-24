@@ -10,6 +10,7 @@ use App\Models\AnnouncementAttachment;
 use App\Models\Classroom;
 use App\Models\Course;
 use App\Models\User;
+use App\Services\Notification\ReminderEngine;
 use App\Support\AttachmentStorage;
 use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
@@ -168,6 +169,12 @@ class UpdateAnnouncement
                 if ($pathsToDelete !== []) {
                     DB::afterCommit(function () use ($pathsToDelete): void {
                         Storage::disk('local')->delete($pathsToDelete);
+                    });
+                }
+
+                if (! $alreadyVisible && $announcement->status === AnnouncementStatus::Published) {
+                    DB::afterCommit(function () use ($announcement): void {
+                        app(ReminderEngine::class)->triggerAnnouncementPublished($announcement);
                     });
                 }
 

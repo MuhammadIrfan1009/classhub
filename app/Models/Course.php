@@ -83,4 +83,9 @@ class Course extends Model
     {
         return $this->hasMany(Event::class, 'course_id');
     }
+
+    public function reminderRules(): HasMany
+    {
+        return $this->hasMany(ReminderRule::class, 'course_id');
+    }
 }

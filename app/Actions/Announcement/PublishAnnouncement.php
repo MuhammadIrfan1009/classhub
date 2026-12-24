@@ -7,6 +7,7 @@ use App\Enums\AnnouncementStatus;
 use App\Models\Announcement;
 use App\Models\Classroom;
 use App\Models\User;
+use App\Services\Notification\ReminderEngine;
 use Illuminate\Support\Facades\DB;
 
 class PublishAnnouncement
@@ -37,6 +38,10 @@ class PublishAnnouncement
                     courseId: $locked->course_id,
                     changes: ['title' => $locked->title],
                 );
+
+                DB::afterCommit(function () use ($locked): void {
+                    app(ReminderEngine::class)->triggerAnnouncementPublished($locked);
+                });
             }
 
             return $locked;

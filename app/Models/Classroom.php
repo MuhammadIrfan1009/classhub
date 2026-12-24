@@ -109,4 +109,14 @@ class Classroom extends Model
     {
         return $this->hasMany(Event::class, 'class_id');
     }
+
+    public function reminderRules(): HasMany
+    {
+        return $this->hasMany(ReminderRule::class, 'class_id');
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class, 'class_id');
+    }
 }

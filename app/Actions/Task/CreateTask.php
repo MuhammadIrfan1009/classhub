@@ -10,6 +10,7 @@ use App\Models\Course;
 use App\Models\Task;
 use App\Models\TaskAttachment;
 use App\Models\User;
+use App\Services\Notification\ReminderEngine;
 use App\Support\AttachmentStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -114,6 +115,12 @@ class CreateTask
                     courseId: $course->getKey(),
                     changes: ['title' => $task->title],
                 );
+
+                if ($publishNow) {
+                    DB::afterCommit(function () use ($task): void {
+                        app(ReminderEngine::class)->triggerTaskPublished($task);
+                    });
+                }
 
                 return $task;
             });

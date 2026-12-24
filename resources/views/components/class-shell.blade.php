@@ -65,6 +65,14 @@
                 >
                     Kalender
                 </a>
+                @can('viewAny', [\App\Models\ReminderRule::class, $classroom])
+                    <a
+                        href="{{ route('classes.reminders.index', $classroom) }}"
+                        class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-brand-dark {{ $active === 'reminders' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
+                    >
+                        Pengingat
+                    </a>
+                @endcan
 
                 @if ($isAdmin)
                     <div class="pt-3">
@@ -188,6 +196,14 @@
                 >
                     Kalender
                 </a>
+                @can('viewAny', [\App\Models\ReminderRule::class, $classroom])
+                    <a
+                        href="{{ route('classes.reminders.index', $classroom) }}"
+                        class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{ $active === 'reminders' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
+                    >
+                        Pengingat
+                    </a>
+                @endcan
                 @if ($isAdmin)
                     <a
                         href="{{ route('classes.members.index', $classroom) }}"

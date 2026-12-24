@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Contracts\NotificationChannelDriver;
+use App\Services\Notification\LogNotificationChannel;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -18,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(NotificationChannelDriver::class, LogNotificationChannel::class);
     }
 
     /**

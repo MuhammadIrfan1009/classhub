@@ -11,6 +11,7 @@ use App\Models\Classroom;
 use App\Models\Course;
 use App\Models\Semester;
 use App\Models\User;
+use App\Services\Notification\ReminderEngine;
 use App\Support\AttachmentStorage;
 use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
@@ -129,6 +130,12 @@ class CreateAnnouncement
                     courseId: $course?->getKey(),
                     changes: ['title' => $announcement->title],
                 );
+
+                if ($status === AnnouncementStatus::Published) {
+                    DB::afterCommit(function () use ($announcement): void {
+                        app(ReminderEngine::class)->triggerAnnouncementPublished($announcement);
+                    });
+                }
 
                 return $announcement;
             });
