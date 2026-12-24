@@ -126,6 +126,7 @@ class AnnouncementController extends Controller
 
         $courses = $isAdmin
             ? $class->courses()
+                ->with('semester')
                 ->whereNull('archived_at')
                 ->whereIn('semester_id', $semesters->pluck('id'))
                 ->orderBy('name')

@@ -73,6 +73,10 @@ test('admin dapat membuat pengumuman umum, darurat, disematkan, beserta lampiran
     [$classroom, $semester, $course] = setupAnnouncementEnv($admin);
     addAnnouncementMember($member, $classroom);
 
+    $this->actingAs($admin)->get("/kelas/{$classroom->id}/pengumuman/buat?semester={$semester->id}")
+        ->assertStatus(200)
+        ->assertSee('Buat Pengumuman');
+
     $this->actingAs($admin)->post("/kelas/{$classroom->id}/pengumuman", [
         'semester_id' => $semester->id,
         'course_id' => '',
@@ -131,6 +135,10 @@ test('aturan kategori, mata kuliah, semester sama, dan kewenangan PJ (D10)', fun
     app(AssignCoursePj::class)->execute($classroom, $course1, $pjMember, $admin);
 
     // Kategori umum tidak boleh punya course_id; kategori course wajib punya course_id; course harus satu semester
+    $this->actingAs($admin)->get("/kelas/{$classroom->id}/pengumuman/buat?semester={$semester->id}")
+        ->assertStatus(200)
+        ->assertSee('Buat Pengumuman');
+
     $this->actingAs($admin)->post("/kelas/{$classroom->id}/pengumuman", [
         'semester_id' => $semester->id,
         'course_id' => $course1->id,
@@ -141,6 +149,10 @@ test('aturan kategori, mata kuliah, semester sama, dan kewenangan PJ (D10)', fun
         'publish_mode' => 'publish',
     ])->assertSessionHasErrors('course_id');
 
+    $this->actingAs($admin)->get("/kelas/{$classroom->id}/pengumuman/buat?semester={$semester->id}")
+        ->assertStatus(200)
+        ->assertSee('Buat Pengumuman');
+
     $this->actingAs($admin)->post("/kelas/{$classroom->id}/pengumuman", [
         'semester_id' => $semester->id,
         'course_id' => '',
@@ -150,6 +162,10 @@ test('aturan kategori, mata kuliah, semester sama, dan kewenangan PJ (D10)', fun
         'body' => 'Isi',
         'publish_mode' => 'publish',
     ])->assertSessionHasErrors('course_id');
+
+    $this->actingAs($admin)->get("/kelas/{$classroom->id}/pengumuman/buat?semester={$semester->id}")
+        ->assertStatus(200)
+        ->assertSee('Buat Pengumuman');
 
     $this->actingAs($admin)->post("/kelas/{$classroom->id}/pengumuman", [
         'semester_id' => $semester->id,
@@ -234,6 +250,10 @@ test('draft dan terjadwal belum waktunya mengembalikan 404 untuk anggota biasa, 
     $this->travelTo(CarbonImmutable::create(2026, 9, 10, 8, 0, 0, 'Asia/Jakarta'));
 
     // publish_at di masa lalu ditolak validasi
+    $this->actingAs($admin)->get("/kelas/{$classroom->id}/pengumuman/buat?semester={$semester->id}")
+        ->assertStatus(200)
+        ->assertSee('Buat Pengumuman');
+
     $this->actingAs($admin)->post("/kelas/{$classroom->id}/pengumuman", [
         'semester_id' => $semester->id,
         'category' => 'general',
@@ -253,6 +273,10 @@ test('draft dan terjadwal belum waktunya mengembalikan 404 untuk anggota biasa, 
     ], 'draft', null, false, [
         ['type' => 'file', 'title' => 'Lampiran Draf', 'file' => UploadedFile::fake()->create('draf.pdf', 100, 'application/pdf')],
     ]);
+
+    $this->actingAs($admin)->get("/kelas/{$classroom->id}/pengumuman/buat?semester={$semester->id}")
+        ->assertStatus(200)
+        ->assertSee('Buat Pengumuman');
 
     $this->actingAs($admin)->post("/kelas/{$classroom->id}/pengumuman", [
         'semester_id' => $semester->id,
