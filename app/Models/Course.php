@@ -73,4 +73,9 @@ class Course extends Model
     {
         return $this->hasMany(Task::class, 'course_id');
     }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class, 'course_id');
+    }
 }

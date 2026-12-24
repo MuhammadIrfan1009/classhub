@@ -11,6 +11,7 @@ use App\Models\Classroom;
 use App\Models\Course;
 use App\Models\Semester;
 use App\Models\User;
+use App\Support\AttachmentStorage;
 use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -47,21 +48,16 @@ class CreateAnnouncement
                 if ($type === AttachmentType::File) {
                     /** @var UploadedFile $file */
                     $file = $item['file'];
-                    $path = Storage::disk('local')->putFile('announcements/attachments', $file);
-                    $storedPaths[] = $path;
-
-                    $sanitizedOriginal = $this->sanitizeFilename($file->getClientOriginalName());
-                    $title = trim((string) ($item['title'] ?? '')) !== ''
-                        ? trim((string) ($item['title']))
-                        : $sanitizedOriginal;
+                    $stored = AttachmentStorage::storeUploadedFile($file, 'announcements/attachments', $item['title'] ?? null);
+                    $storedPaths[] = $stored['path'];
 
                     $preparedAttachments[] = [
                         'type' => AttachmentType::File,
-                        'title' => $title,
-                        'path' => $path,
+                        'title' => $stored['title'],
+                        'path' => $stored['path'],
                         'url' => null,
-                        'mime' => $file->getMimeType(),
-                        'size' => $file->getSize(),
+                        'mime' => $stored['mime'],
+                        'size' => $stored['size'],
                     ];
                 } else {
                     $title = trim((string) ($item['title'] ?? '')) !== ''
@@ -80,6 +76,9 @@ class CreateAnnouncement
             }
 
             return DB::transaction(function () use ($classroom, $semester, $course, $user, $data, $publishMode, $publishAt, $isPinned, $preparedAttachments): Announcement {
+                $newBytes = (int) collect($preparedAttachments)->sum('size');
+                AttachmentStorage::ensureWithinQuota($classroom, $newBytes);
+
                 $status = match ($publishMode) {
                     'publish' => AnnouncementStatus::Published,
                     'schedule' => AnnouncementStatus::Scheduled,

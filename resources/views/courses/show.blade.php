@@ -162,6 +162,54 @@
                     </ul>
                 @endif
             </section>
+            <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-lg font-semibold">Dokumen &amp; Materi</h2>
+                    <a
+                        href="{{ route('classes.documents.index', [$classroom, 'semester' => $course->semester_id, 'mata_kuliah' => $course->id]) }}"
+                        class="text-xs font-medium text-brand hover:underline dark:text-brand-dark"
+                    >
+                        Buka Pusat Dokumen
+                    </a>
+                </div>
+
+                @if ($course->documents->isEmpty())
+                    <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">
+                        Belum ada dokumen untuk mata kuliah ini.
+                    </p>
+                @else
+                    <ul class="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+                        @foreach ($course->documents as $document)
+                            <li class="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
+                                <div>
+                                    <span class="font-medium">{{ $document->title }}</span>
+                                    <span class="ml-2 text-xs text-slate-600 dark:text-slate-400">
+                                        {{ $document->category->label() }} · {{ $document->type->label() }}
+                                    </span>
+                                </div>
+
+                                @if ($document->type === \App\Enums\AttachmentType::File)
+                                    <a
+                                        href="{{ route('classes.documents.download', [$classroom, $document->id]) }}"
+                                        class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-canvas px-3.5 py-2 text-xs font-medium text-ink hover:bg-slate-100 dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800"
+                                    >
+                                        Unduh
+                                    </a>
+                                @else
+                                    <a
+                                        href="{{ $document->url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-canvas px-3.5 py-2 text-xs font-medium text-ink hover:bg-slate-100 dark:border-slate-700 dark:bg-canvas-dark dark:text-ink-dark dark:hover:bg-slate-800"
+                                    >
+                                        Buka Tautan
+                                    </a>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
         </div>
     </x-class-shell>
 @endsection

@@ -81,5 +81,8 @@ return [
         'publish_mode' => 'mode publikasi',
         'publish_at' => 'waktu publikasi',
         'important_date' => 'tanggal penting',
+        'type' => 'tipe',
+        'url' => 'tautan',
+        'file' => 'berkas',
     ],
 ];

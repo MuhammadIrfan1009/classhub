@@ -47,6 +47,12 @@
                 >
                     Pengumuman
                 </a>
+                <a
+                    href="{{ route('classes.documents.index', $classroom) }}"
+                    class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-brand-dark {{ $active === 'documents' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
+                >
+                    Dokumen
+                </a>
 
                 @if ($isAdmin)
                     <div class="pt-3">
@@ -152,6 +158,12 @@
                 >
                     Pengumuman
                 </a>
+                <a
+                    href="{{ route('classes.documents.index', $classroom) }}"
+                    class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{ $active === 'documents' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
+                >
+                    Dokumen
+                </a>
                 @if ($isAdmin)
                     <a
                         href="{{ route('classes.members.index', $classroom) }}"
@@ -255,6 +267,12 @@
                     class="flex min-h-[44px] flex-1 items-center justify-center rounded-lg px-2 text-xs font-medium {{ $active === 'announcements' ? 'text-brand dark:text-brand-dark font-semibold' : 'text-ink dark:text-ink-dark' }}"
                 >
                     Info
+                </a>
+                <a
+                    href="{{ route('classes.documents.index', $classroom) }}"
+                    class="flex min-h-[44px] flex-1 items-center justify-center rounded-lg px-2 text-xs font-medium {{ $active === 'documents' ? 'text-brand dark:text-brand-dark font-semibold' : 'text-ink dark:text-ink-dark' }}"
+                >
+                    Dokumen
                 </a>
                 <a
                     href="{{ route('classes.index') }}"

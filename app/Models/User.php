@@ -134,4 +134,28 @@ class User extends Authenticatable implements MustVerifyEmail
 
         return $this->isPjOf($announcement->course);
     }
+
+    public function canManageDocument(Document $document): bool
+    {
+        $classroom = $document->classroom;
+        $semester = $document->semester;
+
+        if ($classroom === null || ! $classroom->isActive() || $semester === null || $semester->isArchived()) {
+            return false;
+        }
+
+        if ($document->course !== null && $document->course->isArchived()) {
+            return false;
+        }
+
+        if ($this->isAdminOf($classroom)) {
+            return true;
+        }
+
+        if ($document->course_id === null || $document->course === null) {
+            return false;
+        }
+
+        return $this->isPjOf($document->course);
+    }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\CourseAssignmentController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\JoinClassroomController;
 use App\Http\Controllers\SemesterController;
@@ -95,6 +96,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/pengumuman/{announcement}/arsipkan', [AnnouncementController::class, 'confirmArchive'])->name('classes.announcements.archive.confirm');
             Route::patch('/pengumuman/{announcement}/arsipkan', [AnnouncementController::class, 'archive'])->name('classes.announcements.archive');
             Route::get('/pengumuman/{announcement}/lampiran/{attachment}', [AnnouncementController::class, 'downloadAttachment'])->name('classes.announcements.attachments.download');
+
+            Route::get('/dokumen', [DocumentController::class, 'index'])->name('classes.documents.index');
+            Route::get('/dokumen/buat', [DocumentController::class, 'create'])->name('classes.documents.create');
+            Route::post('/dokumen', [DocumentController::class, 'store'])->name('classes.documents.store');
+            Route::get('/dokumen/{document}/edit', [DocumentController::class, 'edit'])->name('classes.documents.edit');
+            Route::put('/dokumen/{document}', [DocumentController::class, 'update'])->name('classes.documents.update');
+            Route::get('/dokumen/{document}/arsipkan', [DocumentController::class, 'confirmArchive'])->name('classes.documents.archive.confirm');
+            Route::patch('/dokumen/{document}/arsipkan', [DocumentController::class, 'archive'])->name('classes.documents.archive');
+            Route::patch('/dokumen/{documentId}/pulihkan', [DocumentController::class, 'restore'])->whereNumber('documentId')->name('classes.documents.restore');
+            Route::get('/dokumen/{documentId}/unduh', [DocumentController::class, 'download'])->whereNumber('documentId')->name('classes.documents.download');
         });
 
     Route::get('/pengaturan-saya', function () {

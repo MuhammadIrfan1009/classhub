@@ -5,6 +5,7 @@ use App\Actions\Announcement\UpdateAnnouncement;
 use App\Actions\Classroom\CreateClassroom;
 use App\Actions\Course\CreateCourse;
 use App\Actions\CourseAssignment\AssignCoursePj;
+use App\Actions\Document\CreateDocument;
 use App\Actions\Invitation\CreateInvitation;
 use App\Actions\Semester\ActivateSemester;
 use App\Actions\Semester\CreateSemester;
@@ -12,6 +13,8 @@ use App\Actions\Task\CreateTask;
 use App\Actions\Task\UpdateTask;
 use App\Enums\AnnouncementCategory;
 use App\Enums\AnnouncementPriority;
+use App\Enums\AttachmentType;
+use App\Enums\DocumentCategory;
 use App\Enums\MemberRole;
 use App\Enums\MemberStatus;
 use App\Models\ClassMember;
@@ -186,6 +189,20 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
     $taskAttachment = $task1->attachments()->where('type', 'file')->first();
     $annAttachment = $ann1->attachments()->where('type', 'file')->first();
 
+    // Minimal 2 dokumen
+    $doc1 = app(CreateDocument::class)->execute($class1, $sem1, $course1, $pj1, [
+        'category' => DocumentCategory::LectureMaterial,
+        'title' => 'Slide Pertemuan 1',
+        'type' => AttachmentType::File,
+    ], UploadedFile::fake()->create('slide1.pdf', 150, 'application/pdf'));
+
+    $doc2 = app(CreateDocument::class)->execute($class1, $sem1, null, $admin, [
+        'category' => DocumentCategory::Administration,
+        'title' => 'Silabus Kelas',
+        'type' => AttachmentType::Link,
+        'url' => 'https://example.com/silabus',
+    ]);
+
     // 1. Admin GET routes
     $adminRoutes = [
         '/',
@@ -226,6 +243,12 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
         "/kelas/{$class1->id}/tugas?status=arsip",
         "/kelas/{$class1->id}/pengumuman?status=draf",
         "/kelas/{$class1->id}/pengumuman?status=arsip",
+        "/kelas/{$class1->id}/dokumen",
+        "/kelas/{$class1->id}/dokumen?arsip=1",
+        "/kelas/{$class1->id}/dokumen/buat?semester={$sem2->id}",
+        "/kelas/{$class1->id}/dokumen/{$doc1->id}/edit",
+        "/kelas/{$class1->id}/dokumen/{$doc1->id}/arsipkan",
+        "/kelas/{$class1->id}/dokumen/{$doc1->id}/unduh",
     ];
 
     foreach ($adminRoutes as $uri) {
@@ -256,6 +279,11 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
         "/kelas/{$class1->id}/tugas?status=arsip",
         "/kelas/{$class1->id}/pengumuman?status=draf",
         "/kelas/{$class1->id}/pengumuman?status=arsip",
+        "/kelas/{$class1->id}/dokumen",
+        "/kelas/{$class1->id}/dokumen/buat?semester={$sem1->id}",
+        "/kelas/{$class1->id}/dokumen/{$doc1->id}/edit",
+        "/kelas/{$class1->id}/dokumen/{$doc1->id}/arsipkan",
+        "/kelas/{$class1->id}/dokumen/{$doc1->id}/unduh",
     ];
 
     foreach ($pjRoutes as $uri) {
@@ -279,6 +307,8 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
         "/kelas/{$class1->id}/pengumuman/{$ann1->id}",
         "/kelas/{$class1->id}/pengumuman/{$ann2->id}",
         "/kelas/{$class1->id}/pengumuman/{$ann1->id}/lampiran/{$annAttachment->id}",
+        "/kelas/{$class1->id}/dokumen",
+        "/kelas/{$class1->id}/dokumen/{$doc1->id}/unduh",
     ];
 
     foreach ($memberRoutes as $uri) {

@@ -10,6 +10,7 @@ use App\Models\Course;
 use App\Models\Task;
 use App\Models\TaskAttachment;
 use App\Models\User;
+use App\Support\AttachmentStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -42,21 +43,16 @@ class CreateTask
                 if ($type === AttachmentType::File) {
                     /** @var UploadedFile $file */
                     $file = $item['file'];
-                    $path = Storage::disk('local')->putFile('tasks/attachments', $file);
-                    $storedPaths[] = $path;
-
-                    $sanitizedOriginal = $this->sanitizeFilename($file->getClientOriginalName());
-                    $title = trim((string) ($item['title'] ?? '')) !== ''
-                        ? trim((string) $item['title'])
-                        : $sanitizedOriginal;
+                    $stored = AttachmentStorage::storeUploadedFile($file, 'tasks/attachments', $item['title'] ?? null);
+                    $storedPaths[] = $stored['path'];
 
                     $preparedAttachments[] = [
                         'type' => AttachmentType::File,
-                        'title' => $title,
-                        'path' => $path,
+                        'title' => $stored['title'],
+                        'path' => $stored['path'],
                         'url' => null,
-                        'mime' => $file->getMimeType(),
-                        'size' => $file->getSize(),
+                        'mime' => $stored['mime'],
+                        'size' => $stored['size'],
                     ];
                 } else {
                     $title = trim((string) ($item['title'] ?? '')) !== ''
@@ -75,6 +71,9 @@ class CreateTask
             }
 
             return DB::transaction(function () use ($classroom, $course, $user, $data, $preparedAttachments, $publishNow): Task {
+                $newBytes = (int) collect($preparedAttachments)->sum('size');
+                AttachmentStorage::ensureWithinQuota($classroom, $newBytes);
+
                 $task = new Task;
                 $task->fill($data);
                 if (($data['lecturer_name'] ?? null) === null || trim((string) $data['lecturer_name']) === '') {

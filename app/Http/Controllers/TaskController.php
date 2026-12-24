@@ -15,12 +15,11 @@ use App\Models\Classroom;
 use App\Models\Course;
 use App\Models\Task;
 use App\Models\TaskAttachment;
+use App\Support\AttachmentStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -222,19 +221,11 @@ class TaskController extends Controller
         $task->load(['course.semester', 'course.classroom']);
         Gate::authorize('downloadAttachment', [$task, $class]);
 
-        if ($attachment->type !== AttachmentType::File
-            || $attachment->path === null
-            || ! Storage::disk('local')->exists($attachment->path)) {
+        if ($attachment->type !== AttachmentType::File) {
             abort(404);
         }
 
-        $extension = pathinfo($attachment->path, PATHINFO_EXTENSION);
-        $baseName = preg_replace('/[^\w\s.\-]/u', '_', $attachment->title) ?: 'lampiran';
-        $downloadName = $extension !== '' && ! str_ends_with(strtolower($baseName), '.'.strtolower($extension))
-            ? Str::limit($baseName, 200, '').'.'.$extension
-            : Str::limit($baseName, 200, '');
-
-        return Storage::disk('local')->download($attachment->path, $downloadName);
+        return AttachmentStorage::downloadPrivateFile($attachment->path, $attachment->title);
     }
 
     /**

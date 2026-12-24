@@ -10,6 +10,7 @@ use App\Models\AnnouncementAttachment;
 use App\Models\Classroom;
 use App\Models\Course;
 use App\Models\User;
+use App\Support\AttachmentStorage;
 use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -48,21 +49,16 @@ class UpdateAnnouncement
                 if ($type === AttachmentType::File) {
                     /** @var UploadedFile $file */
                     $file = $item['file'];
-                    $path = Storage::disk('local')->putFile('announcements/attachments', $file);
-                    $storedPaths[] = $path;
-
-                    $sanitizedOriginal = $this->sanitizeFilename($file->getClientOriginalName());
-                    $title = trim((string) ($item['title'] ?? '')) !== ''
-                        ? trim((string) ($item['title']))
-                        : $sanitizedOriginal;
+                    $stored = AttachmentStorage::storeUploadedFile($file, 'announcements/attachments', $item['title'] ?? null);
+                    $storedPaths[] = $stored['path'];
 
                     $preparedAttachments[] = [
                         'type' => AttachmentType::File,
-                        'title' => $title,
-                        'path' => $path,
+                        'title' => $stored['title'],
+                        'path' => $stored['path'],
                         'url' => null,
-                        'mime' => $file->getMimeType(),
-                        'size' => $file->getSize(),
+                        'mime' => $stored['mime'],
+                        'size' => $stored['size'],
                     ];
                 } else {
                     $title = trim((string) ($item['title'] ?? '')) !== ''
@@ -124,6 +120,7 @@ class UpdateAnnouncement
                 $announcement->save();
 
                 $pathsToDelete = [];
+                $removedBytes = 0;
                 if ($removeAttachmentIds !== []) {
                     $toRemove = AnnouncementAttachment::query()
                         ->where('announcement_id', $announcement->getKey())
@@ -134,10 +131,14 @@ class UpdateAnnouncement
                     foreach ($toRemove as $attachment) {
                         if ($attachment->path !== null) {
                             $pathsToDelete[] = $attachment->path;
+                            $removedBytes += (int) $attachment->size;
                         }
                         $attachment->delete();
                     }
                 }
+
+                $addedBytes = (int) collect($preparedAttachments)->sum('size');
+                AttachmentStorage::ensureWithinQuota($classroom, $addedBytes - $removedBytes);
 
                 foreach ($preparedAttachments as $attachmentData) {
                     $attachment = new AnnouncementAttachment;

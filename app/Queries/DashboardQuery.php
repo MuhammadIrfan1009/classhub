@@ -140,6 +140,10 @@ class DashboardQuery
             'announcement.published' => "{$actor} menerbitkan pengumuman.",
             'announcement.updated' => "{$actor} memperbarui pengumuman.",
             'announcement.archived' => "{$actor} mengarsipkan pengumuman.",
+            'document.created' => "{$actor} menambahkan dokumen baru.",
+            'document.updated' => "{$actor} memperbarui dokumen.",
+            'document.archived' => "{$actor} mengarsipkan dokumen.",
+            'document.restored' => "{$actor} memulihkan dokumen dari arsip.",
             default => "{$actor} melakukan perubahan pada data kelas.",
         };
     }

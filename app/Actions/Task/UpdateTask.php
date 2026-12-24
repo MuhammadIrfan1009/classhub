@@ -9,6 +9,7 @@ use App\Models\Task;
 use App\Models\TaskAttachment;
 use App\Models\TaskRevision;
 use App\Models\User;
+use App\Support\AttachmentStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -42,21 +43,16 @@ class UpdateTask
                 if ($type === AttachmentType::File) {
                     /** @var UploadedFile $file */
                     $file = $item['file'];
-                    $path = Storage::disk('local')->putFile('tasks/attachments', $file);
-                    $storedPaths[] = $path;
-
-                    $sanitizedOriginal = $this->sanitizeFilename($file->getClientOriginalName());
-                    $title = trim((string) ($item['title'] ?? '')) !== ''
-                        ? trim((string) $item['title'])
-                        : $sanitizedOriginal;
+                    $stored = AttachmentStorage::storeUploadedFile($file, 'tasks/attachments', $item['title'] ?? null);
+                    $storedPaths[] = $stored['path'];
 
                     $preparedAttachments[] = [
                         'type' => AttachmentType::File,
-                        'title' => $title,
-                        'path' => $path,
+                        'title' => $stored['title'],
+                        'path' => $stored['path'],
                         'url' => null,
-                        'mime' => $file->getMimeType(),
-                        'size' => $file->getSize(),
+                        'mime' => $stored['mime'],
+                        'size' => $stored['size'],
                     ];
                 } else {
                     $title = trim((string) ($item['title'] ?? '')) !== ''
@@ -115,6 +111,7 @@ class UpdateTask
                 }
 
                 $pathsToDelete = [];
+                $removedBytes = 0;
                 if ($removeAttachmentIds !== []) {
                     $toRemove = TaskAttachment::query()
                         ->where('task_id', $task->getKey())
@@ -125,6 +122,7 @@ class UpdateTask
                     foreach ($toRemove as $attachment) {
                         if ($attachment->path !== null) {
                             $pathsToDelete[] = $attachment->path;
+                            $removedBytes += (int) $attachment->size;
                         }
                         $attachment->delete();
                     }
@@ -133,6 +131,9 @@ class UpdateTask
                         $changes['attachments_removed'] = $toRemove->count();
                     }
                 }
+
+                $addedBytes = (int) collect($preparedAttachments)->sum('size');
+                AttachmentStorage::ensureWithinQuota($classroom, $addedBytes - $removedBytes);
 
                 foreach ($preparedAttachments as $attachmentData) {
                     $attachment = new TaskAttachment;

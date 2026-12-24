@@ -94,7 +94,7 @@ class CourseController extends Controller
     {
         Gate::authorize('view', [$course, $class]);
 
-        $course->load(['semester', 'schedules', 'activeAssignments.member.user']);
+        $course->load(['semester', 'schedules', 'activeAssignments.member.user', 'documents']);
 
         $eligibleMembers = collect();
         if ($request->user()->can('assign', [CourseAssignment::class, $course, $class])) {
