@@ -50,4 +50,10 @@ class CoursePolicy
             && $course->isArchived()
             && ! $course->semester->isArchived();
     }
+
+    public function manageContent(User $user, Course $course, Classroom $classroom): bool
+    {
+        return $course->class_id === $classroom->getKey()
+            && $user->canManageCourse($course);
+    }
 }

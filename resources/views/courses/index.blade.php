@@ -102,6 +102,12 @@
                                     <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">{{ $course->lecturer_name }}</p>
                                 @endif
 
+                                @if ($course->activeAssignments->isNotEmpty())
+                                    <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                                        PJ: {{ $course->activeAssignments->map(fn ($a) => $a->member->user->name)->join(', ') }}
+                                    </p>
+                                @endif
+
                                 @if ($course->schedules->isNotEmpty())
                                     <ul class="mt-3 space-y-1 text-xs text-slate-600 dark:text-slate-400">
                                         @foreach ($course->schedules as $schedule)

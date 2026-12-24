@@ -79,6 +79,8 @@ class DashboardQuery
             'course.updated' => "{$actor} memperbarui mata kuliah dan jadwal.",
             'course.archived' => "{$actor} mengarsipkan mata kuliah.",
             'course.restored' => "{$actor} memulihkan mata kuliah dari arsip.",
+            'course_assignment.assigned' => "{$actor} menunjuk PJ mata kuliah.",
+            'course_assignment.revoked' => "{$actor} mencabut penugasan PJ mata kuliah.",
             default => "{$actor} melakukan perubahan pada data kelas.",
         };
     }

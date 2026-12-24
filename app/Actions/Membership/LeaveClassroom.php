@@ -6,6 +6,7 @@ use App\Actions\ActivityLog\RecordActivityLog;
 use App\Enums\MemberStatus;
 use App\Models\ClassMember;
 use App\Models\Classroom;
+use App\Models\CourseAssignment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -22,6 +23,12 @@ class LeaveClassroom
                 'status' => MemberStatus::Left,
                 'ended_at' => now(),
             ])->save();
+
+            CourseAssignment::query()
+                ->where('class_id', $classroom->getKey())
+                ->where('class_member_id', $membership->getKey())
+                ->whereNull('ended_at')
+                ->update(['ended_at' => now(), 'updated_at' => now()]);
 
             $this->recordActivityLog->execute(
                 classroom: $classroom,

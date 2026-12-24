@@ -5,6 +5,8 @@ namespace App\Actions\Semester;
 use App\Actions\ActivityLog\RecordActivityLog;
 use App\Enums\SemesterStatus;
 use App\Models\Classroom;
+use App\Models\Course;
+use App\Models\CourseAssignment;
 use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +45,19 @@ class ArchiveActiveSemester
                 'status' => SemesterStatus::Archived,
                 'archived_at' => now(),
             ])->save();
+
+            $courseIds = Course::withTrashed()
+                ->where('class_id', $lockedClass->getKey())
+                ->where('semester_id', $lockedTarget->getKey())
+                ->pluck('id');
+
+            if ($courseIds->isNotEmpty()) {
+                CourseAssignment::query()
+                    ->where('class_id', $lockedClass->getKey())
+                    ->whereIn('course_id', $courseIds)
+                    ->whereNull('ended_at')
+                    ->update(['ended_at' => now(), 'updated_at' => now()]);
+            }
 
             $this->recordActivityLog->execute(
                 classroom: $lockedClass,

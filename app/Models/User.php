@@ -76,4 +76,35 @@ class User extends Authenticatable implements MustVerifyEmail
 
         return $membership !== null && $membership->role === MemberRole::Admin;
     }
+
+    public function isPjOf(Course $course): bool
+    {
+        $membership = $this->classMemberships()
+            ->where('class_id', $course->class_id)
+            ->where('status', MemberStatus::Active->value)
+            ->first();
+
+        if ($membership === null) {
+            return false;
+        }
+
+        return CourseAssignment::query()
+            ->where('class_id', $course->class_id)
+            ->where('course_id', $course->getKey())
+            ->where('class_member_id', $membership->getKey())
+            ->whereNull('ended_at')
+            ->exists();
+    }
+
+    public function canManageCourse(Course $course): bool
+    {
+        $classroom = $course->classroom;
+        $semester = $course->semester;
+
+        if ($classroom === null || ! $classroom->isActive() || $semester === null || $semester->isArchived() || $course->isArchived()) {
+            return false;
+        }
+
+        return $this->isAdminOf($classroom) || $this->isPjOf($course);
+    }
 }

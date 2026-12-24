@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ClassMemberController;
 use App\Http\Controllers\ClassroomController;
+use App\Http\Controllers\CourseAssignmentController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
@@ -66,6 +67,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/mata-kuliah/{course}/arsipkan', [CourseController::class, 'confirmArchive'])->name('classes.courses.archive.confirm');
             Route::patch('/mata-kuliah/{course}/arsipkan', [CourseController::class, 'archive'])->name('classes.courses.archive');
             Route::patch('/mata-kuliah/{course}/pulihkan', [CourseController::class, 'restore'])->name('classes.courses.restore');
+
+            Route::post('/mata-kuliah/{course}/pj', [CourseAssignmentController::class, 'store'])->name('classes.courses.pj.store');
+            Route::get('/mata-kuliah/{course}/pj/{assignment}/cabut', [CourseAssignmentController::class, 'confirmRevoke'])->name('classes.courses.pj.revoke.confirm');
+            Route::delete('/mata-kuliah/{course}/pj/{assignment}', [CourseAssignmentController::class, 'destroy'])->name('classes.courses.pj.destroy');
         });
 
     Route::get('/pengaturan-saya', function () {

@@ -58,4 +58,14 @@ class Course extends Model
             ->orderBy('day_of_week')
             ->orderBy('starts_at');
     }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(CourseAssignment::class, 'course_id');
+    }
+
+    public function activeAssignments(): HasMany
+    {
+        return $this->assignments()->whereNull('ended_at');
+    }
 }

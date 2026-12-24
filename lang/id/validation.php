@@ -61,5 +61,6 @@ return [
         'schedules.*.starts_at' => 'jam mulai jadwal',
         'schedules.*.ends_at' => 'jam selesai jadwal',
         'schedules.*.room' => 'ruang jadwal',
+        'class_member_id' => 'anggota kelas',
     ],
 ];

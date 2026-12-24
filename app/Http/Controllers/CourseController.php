@@ -8,11 +8,13 @@ use App\Actions\Course\RestoreCourse;
 use App\Actions\Course\UpdateCourse;
 use App\Enums\CourseColor;
 use App\Enums\DayOfWeek;
+use App\Enums\MemberStatus;
 use App\Enums\SemesterStatus;
 use App\Http\Requests\Course\StoreCourseRequest;
 use App\Http\Requests\Course\UpdateCourseRequest;
 use App\Models\Classroom;
 use App\Models\Course;
+use App\Models\CourseAssignment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -37,7 +39,7 @@ class CourseController extends Controller
 
         $courses = $selectedSemester
             ? $selectedSemester->courses()
-                ->with('schedules')
+                ->with(['schedules', 'activeAssignments.member.user'])
                 ->when($showArchived, fn ($q) => $q->whereNotNull('archived_at'), fn ($q) => $q->whereNull('archived_at'))
                 ->orderBy('name')
                 ->paginate(15)
@@ -92,11 +94,25 @@ class CourseController extends Controller
     {
         Gate::authorize('view', [$course, $class]);
 
-        $course->load(['semester', 'schedules']);
+        $course->load(['semester', 'schedules', 'activeAssignments.member.user']);
+
+        $eligibleMembers = collect();
+        if ($request->user()->can('assign', [CourseAssignment::class, $course, $class])) {
+            $assignedMemberIds = $course->activeAssignments->pluck('class_member_id')->all();
+
+            $eligibleMembers = $class->members()
+                ->with('user')
+                ->where('status', MemberStatus::Active->value)
+                ->when($assignedMemberIds !== [], fn ($q) => $q->whereNotIn('id', $assignedMemberIds))
+                ->get()
+                ->sortBy(fn ($member) => $member->user->name)
+                ->values();
+        }
 
         return view('courses.show', [
             'classroom' => $class,
             'course' => $course,
+            'eligibleMembers' => $eligibleMembers,
         ]);
     }
 
