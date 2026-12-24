@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ClassMemberController;
 use App\Http\Controllers\ClassroomController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\JoinClassroomController;
@@ -55,6 +56,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::patch('/semester/{semester}/aktifkan', [SemesterController::class, 'activate'])->name('classes.semesters.activate');
             Route::get('/semester/{semester}/akhiri', [SemesterController::class, 'confirmArchive'])->name('classes.semesters.archive.confirm');
             Route::patch('/semester/{semester}/akhiri', [SemesterController::class, 'archive'])->name('classes.semesters.archive');
+
+            Route::get('/mata-kuliah', [CourseController::class, 'index'])->name('classes.courses.index');
+            Route::get('/mata-kuliah/buat', [CourseController::class, 'create'])->name('classes.courses.create');
+            Route::post('/mata-kuliah', [CourseController::class, 'store'])->name('classes.courses.store');
+            Route::get('/mata-kuliah/{course}', [CourseController::class, 'show'])->name('classes.courses.show');
+            Route::get('/mata-kuliah/{course}/edit', [CourseController::class, 'edit'])->name('classes.courses.edit');
+            Route::put('/mata-kuliah/{course}', [CourseController::class, 'update'])->name('classes.courses.update');
+            Route::get('/mata-kuliah/{course}/arsipkan', [CourseController::class, 'confirmArchive'])->name('classes.courses.archive.confirm');
+            Route::patch('/mata-kuliah/{course}/arsipkan', [CourseController::class, 'archive'])->name('classes.courses.archive');
+            Route::patch('/mata-kuliah/{course}/pulihkan', [CourseController::class, 'restore'])->name('classes.courses.restore');
         });
 
     Route::get('/pengaturan-saya', function () {

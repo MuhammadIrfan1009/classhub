@@ -8,6 +8,7 @@ use App\Models\Concerns\BelongsToClass;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['number', 'academic_year', 'term', 'starts_on', 'ends_on'])]
 class Semester extends Model
@@ -39,5 +40,10 @@ class Semester extends Model
     public function isArchived(): bool
     {
         return $this->status === SemesterStatus::Archived;
+    }
+
+    public function courses(): HasMany
+    {
+        return $this->hasMany(Course::class, 'semester_id');
     }
 }

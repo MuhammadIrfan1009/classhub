@@ -84,4 +84,9 @@ class Classroom extends Model
         return $this->hasOne(Semester::class, 'class_id')
             ->where('status', SemesterStatus::Active->value);
     }
+
+    public function courses(): HasMany
+    {
+        return $this->hasMany(Course::class, 'class_id');
+    }
 }

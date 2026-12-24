@@ -75,6 +75,10 @@ class DashboardQuery
             'semester.updated' => "{$actor} memperbarui data semester.",
             'semester.activated' => "{$actor} mengaktifkan semester baru.",
             'semester.archived' => "{$actor} mengakhiri dan mengarsipkan semester aktif.",
+            'course.created' => "{$actor} menambahkan mata kuliah baru.",
+            'course.updated' => "{$actor} memperbarui mata kuliah dan jadwal.",
+            'course.archived' => "{$actor} mengarsipkan mata kuliah.",
+            'course.restored' => "{$actor} memulihkan mata kuliah dari arsip.",
             default => "{$actor} melakukan perubahan pada data kelas.",
         };
     }

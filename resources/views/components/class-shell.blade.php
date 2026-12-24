@@ -29,6 +29,12 @@
                 >
                     Semester
                 </a>
+                <a
+                    href="{{ route('classes.courses.index', $classroom) }}"
+                    class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-brand-dark {{ $active === 'courses' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
+                >
+                    Mata Kuliah
+                </a>
 
                 @if ($isAdmin)
                     <div class="pt-3">
@@ -116,6 +122,12 @@
                 >
                     Semester
                 </a>
+                <a
+                    href="{{ route('classes.courses.index', $classroom) }}"
+                    class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{ $active === 'courses' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
+                >
+                    Mata Kuliah
+                </a>
                 @if ($isAdmin)
                     <a
                         href="{{ route('classes.members.index', $classroom) }}"
@@ -201,6 +213,12 @@
                     class="flex min-h-[44px] flex-1 items-center justify-center rounded-lg px-2 text-xs font-medium {{ $active === 'semesters' ? 'text-brand dark:text-brand-dark font-semibold' : 'text-ink dark:text-ink-dark' }}"
                 >
                     Semester
+                </a>
+                <a
+                    href="{{ route('classes.courses.index', $classroom) }}"
+                    class="flex min-h-[44px] flex-1 items-center justify-center rounded-lg px-2 text-xs font-medium {{ $active === 'courses' ? 'text-brand dark:text-brand-dark font-semibold' : 'text-ink dark:text-ink-dark' }}"
+                >
+                    Matkul
                 </a>
                 <a
                     href="{{ route('classes.index') }}"
