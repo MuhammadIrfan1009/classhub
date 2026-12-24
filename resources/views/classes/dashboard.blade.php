@@ -1,0 +1,101 @@
+@extends('layouts.app')
+
+@section('title', $classroom->name . ' - Dashboard - CLASSHUB')
+
+@section('content')
+    <x-class-shell :classroom="$classroom" active="dashboard">
+        <div class="space-y-6">
+            @if (session('status'))
+                <div role="status" class="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            @if ($classroom->isInactive())
+                <div role="alert" class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+                    Status kelas ini sedang nonaktif (hanya baca).
+                </div>
+            @endif
+
+            <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">
+                <div class="flex flex-wrap items-start gap-4">
+                    @if ($classroom->photo_path)
+                        <img
+                            src="{{ route('classes.photo', $classroom) }}"
+                            alt="Foto kelas {{ $classroom->name }}"
+                            class="h-16 w-16 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-slate-700"
+                        >
+                    @endif
+
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-2xl font-bold tracking-tight">{{ $classroom->name }}</h1>
+                            <span class="rounded-md border border-slate-300 px-2 py-0.5 text-xs font-medium dark:border-slate-700">
+                                {{ $classroom->status->label() }}
+                            </span>
+                        </div>
+                        <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                            {{ $classroom->study_program }}, {{ $classroom->faculty }}, {{ $classroom->institution }}
+                        </p>
+                        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                            Angkatan <span class="tabular-nums">{{ $classroom->cohort_year }}</span> ·
+                            <span class="tabular-nums font-semibold">{{ $activeMembersCount }}</span> anggota aktif ·
+                            Peran Anda: {{ $membership->role->label() }}
+                        </p>
+                    </div>
+                </div>
+
+                @if ($classroom->description)
+                    <p class="mt-4 text-sm text-slate-700 dark:text-slate-300">
+                        {{ $classroom->description }}
+                    </p>
+                @endif
+            </section>
+
+            <div class="grid gap-6 lg:grid-cols-2">
+                <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">
+                    <h2 class="text-lg font-semibold">Tugas Terdekat</h2>
+                    <div class="mt-4 rounded-lg border border-dashed border-slate-300 bg-canvas p-5 text-center dark:border-slate-700 dark:bg-canvas-dark">
+                        <p class="text-sm font-medium">Belum ada tugas</p>
+                        <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                            Daftar tugas dan tenggat waktu akan muncul di sini setelah modul tugas tersedia.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">
+                    <h2 class="text-lg font-semibold">Pengumuman Terbaru</h2>
+                    <div class="mt-4 rounded-lg border border-dashed border-slate-300 bg-canvas p-5 text-center dark:border-slate-700 dark:bg-canvas-dark">
+                        <p class="text-sm font-medium">Belum ada pengumuman</p>
+                        <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                            Pengumuman penting dan informasi kelas akan tampil di bagian ini.
+                        </p>
+                    </div>
+                </section>
+            </div>
+
+            @if ($isAdmin && $recentActivities !== null)
+                <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">
+                    <h2 class="text-lg font-semibold">Aktivitas Terbaru</h2>
+
+                    @if ($recentActivities->isEmpty())
+                        <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">
+                            Belum ada catatan aktivitas di kelas ini.
+                        </p>
+                    @else
+                        <ul class="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+                            @foreach ($recentActivities as $activity)
+                                <li class="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-sm">
+                                    <span>{{ $activity['summary'] }}</span>
+                                    <span class="text-xs tabular-nums text-slate-600 dark:text-slate-400">
+                                        {{ $activity['time'] }}
+                                    </span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+            @endif
+        </div>
+    </x-class-shell>
+@endsection

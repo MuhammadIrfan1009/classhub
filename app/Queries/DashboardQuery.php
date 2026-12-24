@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Queries;
+
+use App\Models\ActivityLog;
+use App\Models\Classroom;
+use App\Models\User;
+use Illuminate\Support\Collection;
+
+class DashboardQuery
+{
+    /**
+     * @return array{
+     *     classroom: Classroom,
+     *     activeMembersCount: int,
+     *     isAdmin: bool,
+     *     recentActivities: Collection<int, array{summary: string, time: string}>|null
+     * }
+     */
+    public function for(Classroom $classroom, User $user): array
+    {
+        $classroom->loadCount('activeMembers');
+        $isAdmin = $user->isAdminOf($classroom);
+
+        $recentActivities = null;
+        if ($isAdmin) {
+            $timezone = (string) config('classhub.timezone', 'Asia/Jakarta');
+
+            $recentActivities = $classroom->activityLogs()
+                ->with('user')
+                ->latest('id')
+                ->limit(10)
+                ->get()
+                ->map(fn (ActivityLog $log): array => [
+                    'summary' => $this->formatActivity($log),
+                    'time' => $log->created_at
+                        ? $log->created_at->timezone($timezone)->format('d M Y H:i').' WIB'
+                        : '',
+                ]);
+        }
+
+        return [
+            'classroom' => $classroom,
+            'activeMembersCount' => (int) $classroom->active_members_count,
+            'isAdmin' => $isAdmin,
+            'recentActivities' => $recentActivities,
+        ];
+    }
+
+    private function formatActivity(ActivityLog $log): string
+    {
+        $actor = $log->user?->name ?? 'Sistem';
+
+        return match ($log->action) {
+            'class.created' => "{$actor} membuat kelas.",
+            'class.updated' => "{$actor} memperbarui profil kelas.",
+            'class.activated' => "{$actor} mengaktifkan kembali kelas.",
+            'class.deactivated' => "{$actor} menonaktifkan kelas.",
+            'invitation.created' => "{$actor} membuat kode undangan baru.",
+            'invitation.regenerated' => "{$actor} memperbarui kode undangan dan menonaktifkan kode lama.",
+            'invitation.deactivated' => "{$actor} menonaktifkan kode undangan.",
+            'member.joined' => "{$actor} bergabung ke kelas.",
+            'member.rejoined' => "{$actor} bergabung kembali ke kelas.",
+            'member.join_requested' => "{$actor} mengajukan permintaan bergabung ke kelas.",
+            'member.rejoin_requested' => "{$actor} mengajukan permintaan bergabung kembali ke kelas.",
+            'member.approved' => "{$actor} menyetujui permintaan bergabung anggota.",
+            'member.rejected' => "{$actor} menolak permintaan bergabung anggota.",
+            'member.removed' => "{$actor} mengeluarkan seorang anggota dari kelas.",
+            'member.left' => "{$actor} keluar dari kelas.",
+            default => "{$actor} melakukan perubahan pada data kelas.",
+        };
+    }
+}

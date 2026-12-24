@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ClassMemberController;
 use App\Http\Controllers\ClassroomController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\JoinClassroomController;
 use Illuminate\Support\Facades\Route;
@@ -25,7 +26,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('class.member')
         ->scopeBindings()
         ->group(function () {
-            Route::get('/', [ClassroomController::class, 'show'])->name('classes.show');
+            Route::get('/', [DashboardController::class, 'show'])->name('classes.show');
+            Route::get('/dashboard', [DashboardController::class, 'redirect'])->name('classes.dashboard');
             Route::get('/pengaturan-kelas', [ClassroomController::class, 'edit'])->name('classes.settings.edit');
             Route::put('/pengaturan-kelas', [ClassroomController::class, 'update'])->name('classes.settings.update');
             Route::patch('/status', [ClassroomController::class, 'toggleStatus'])->name('classes.status.toggle');

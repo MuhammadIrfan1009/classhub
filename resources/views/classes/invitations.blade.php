@@ -3,7 +3,8 @@
 @section('title', 'Undangan Kelas - ' . $classroom->name)
 
 @section('content')
-    <div class="mx-auto max-w-3xl space-y-6">
+    <x-class-shell :classroom="$classroom" active="invitations">
+    <div class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight">Kode Undangan</h1>
@@ -140,4 +141,5 @@
             @endif
         </section>
     </div>
+    </x-class-shell>
 @endsection
