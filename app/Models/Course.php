@@ -68,4 +68,9 @@ class Course extends Model
     {
         return $this->assignments()->whereNull('ended_at');
     }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class, 'course_id');
+    }
 }

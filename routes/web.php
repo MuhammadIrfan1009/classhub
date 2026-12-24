@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\JoinClassroomController;
 use App\Http\Controllers\SemesterController;
+use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -71,6 +72,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/mata-kuliah/{course}/pj', [CourseAssignmentController::class, 'store'])->name('classes.courses.pj.store');
             Route::get('/mata-kuliah/{course}/pj/{assignment}/cabut', [CourseAssignmentController::class, 'confirmRevoke'])->name('classes.courses.pj.revoke.confirm');
             Route::delete('/mata-kuliah/{course}/pj/{assignment}', [CourseAssignmentController::class, 'destroy'])->name('classes.courses.pj.destroy');
+
+            Route::get('/tugas', [TaskController::class, 'index'])->name('classes.tasks.index');
+            Route::get('/tugas/buat', [TaskController::class, 'create'])->name('classes.tasks.create');
+            Route::post('/tugas', [TaskController::class, 'store'])->name('classes.tasks.store');
+            Route::get('/tugas/{task}', [TaskController::class, 'show'])->name('classes.tasks.show');
+            Route::get('/tugas/{task}/edit', [TaskController::class, 'edit'])->name('classes.tasks.edit');
+            Route::put('/tugas/{task}', [TaskController::class, 'update'])->name('classes.tasks.update');
+            Route::patch('/tugas/{task}/terbitkan', [TaskController::class, 'publish'])->name('classes.tasks.publish');
+            Route::get('/tugas/{task}/arsipkan', [TaskController::class, 'confirmArchive'])->name('classes.tasks.archive.confirm');
+            Route::patch('/tugas/{task}/arsipkan', [TaskController::class, 'archive'])->name('classes.tasks.archive');
+            Route::get('/tugas/{task}/lampiran/{attachment}', [TaskController::class, 'downloadAttachment'])->name('classes.tasks.attachments.download');
         });
 
     Route::get('/pengaturan-saya', function () {

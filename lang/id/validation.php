@@ -30,8 +30,10 @@ return [
         'uncompromised' => ':attribute yang diberikan pernah bocor. Gunakan :attribute yang berbeda.',
     ],
     'required' => 'Kolom :attribute wajib diisi.',
+    'required_if' => 'Kolom :attribute wajib diisi.',
     'string' => 'Kolom :attribute harus berupa teks.',
     'unique' => ':attribute sudah terdaftar.',
+    'url' => 'Kolom :attribute harus berupa tautan URL yang valid.',
 
     'attributes' => [
         'name' => 'nama',
@@ -62,5 +64,16 @@ return [
         'schedules.*.ends_at' => 'jam selesai jadwal',
         'schedules.*.room' => 'ruang jadwal',
         'class_member_id' => 'anggota kelas',
+        'course_id' => 'mata kuliah',
+        'title' => 'judul',
+        'notes' => 'catatan tambahan',
+        'assigned_on' => 'tanggal pemberian',
+        'deadline_at' => 'tenggat waktu',
+        'submission_url' => 'tautan pengumpulan',
+        'attachments' => 'lampiran',
+        'attachments.*.type' => 'jenis lampiran',
+        'attachments.*.title' => 'judul lampiran',
+        'attachments.*.url' => 'tautan lampiran',
+        'attachments.*.file' => 'berkas lampiran',
     ],
 ];

@@ -84,13 +84,48 @@
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">
-                    <h2 class="text-lg font-semibold">Tugas Terdekat</h2>
-                    <div class="mt-4 rounded-lg border border-dashed border-slate-300 bg-canvas p-5 text-center dark:border-slate-700 dark:bg-canvas-dark">
-                        <p class="text-sm font-medium">Belum ada tugas</p>
-                        <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                            Daftar tugas dan tenggat waktu akan muncul di sini setelah modul tugas tersedia.
-                        </p>
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-lg font-semibold">Tugas Terdekat</h2>
+                        <a
+                            href="{{ route('classes.tasks.index', $classroom) }}"
+                            class="text-xs font-medium text-brand hover:underline dark:text-brand-dark"
+                        >
+                            Lihat semua
+                        </a>
                     </div>
+
+                    @if ($upcomingTasks->isEmpty())
+                        <div class="mt-4 rounded-lg border border-dashed border-slate-300 bg-canvas p-5 text-center dark:border-slate-700 dark:bg-canvas-dark">
+                            <p class="text-sm font-medium">Belum ada tugas terdekat</p>
+                            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                                Daftar tugas aktif pada semester ini akan muncul di sini.
+                            </p>
+                        </div>
+                    @else
+                        <ul class="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+                            @foreach ($upcomingTasks as $task)
+                                <li class="py-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <a
+                                            href="{{ route('classes.tasks.show', [$classroom, $task]) }}"
+                                            class="font-medium text-ink hover:text-brand dark:text-ink-dark dark:hover:text-brand-dark"
+                                        >
+                                            {{ $task->title }}
+                                        </a>
+                                        @if ($task->timeLabel())
+                                            <span class="rounded-md border border-slate-300 px-2 py-0.5 text-xs font-medium dark:border-slate-700">
+                                                {{ $task->timeLabel() }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                                        {{ $task->course->name }} · Tenggat
+                                        <span class="tabular-nums">{{ $task->deadline_at->timezone(config('classhub.timezone'))->format('d M Y H:i') }}</span> WIB
+                                    </p>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </section>
 
                 <section class="rounded-xl border border-slate-200 bg-surface p-6 dark:border-slate-800 dark:bg-surface-dark">

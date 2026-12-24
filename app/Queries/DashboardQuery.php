@@ -2,9 +2,11 @@
 
 namespace App\Queries;
 
+use App\Enums\TaskStatus;
 use App\Models\ActivityLog;
 use App\Models\Classroom;
 use App\Models\Semester;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -14,6 +16,7 @@ class DashboardQuery
      * @return array{
      *     classroom: Classroom,
      *     activeSemester: Semester|null,
+     *     upcomingTasks: Collection<int, Task>,
      *     activeMembersCount: int,
      *     isAdmin: bool,
      *     recentActivities: Collection<int, array{summary: string, time: string}>|null
@@ -24,6 +27,19 @@ class DashboardQuery
         $classroom->loadCount('activeMembers');
         $activeSemester = $classroom->activeSemester()->first();
         $isAdmin = $user->isAdminOf($classroom);
+
+        $upcomingTasks = collect();
+        if ($activeSemester !== null) {
+            $upcomingTasks = Task::query()
+                ->where('class_id', $classroom->getKey())
+                ->where('status', TaskStatus::Published->value)
+                ->where('deadline_at', '>', now())
+                ->whereHas('course', fn ($q) => $q->where('semester_id', $activeSemester->getKey())->whereNull('archived_at'))
+                ->with('course')
+                ->orderBy('deadline_at')
+                ->limit(5)
+                ->get();
+        }
 
         $recentActivities = null;
         if ($isAdmin) {
@@ -45,6 +61,7 @@ class DashboardQuery
         return [
             'classroom' => $classroom,
             'activeSemester' => $activeSemester,
+            'upcomingTasks' => $upcomingTasks,
             'activeMembersCount' => (int) $classroom->active_members_count,
             'isAdmin' => $isAdmin,
             'recentActivities' => $recentActivities,
@@ -81,6 +98,10 @@ class DashboardQuery
             'course.restored' => "{$actor} memulihkan mata kuliah dari arsip.",
             'course_assignment.assigned' => "{$actor} menunjuk PJ mata kuliah.",
             'course_assignment.revoked' => "{$actor} mencabut penugasan PJ mata kuliah.",
+            'task.created' => "{$actor} membuat draf tugas baru.",
+            'task.published' => "{$actor} menerbitkan tugas.",
+            'task.updated' => "{$actor} memperbarui tugas.",
+            'task.archived' => "{$actor} mengarsipkan tugas.",
             default => "{$actor} melakukan perubahan pada data kelas.",
         };
     }

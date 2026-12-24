@@ -89,4 +89,9 @@ class Classroom extends Model
     {
         return $this->hasMany(Course::class, 'class_id');
     }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class, 'class_id');
+    }
 }

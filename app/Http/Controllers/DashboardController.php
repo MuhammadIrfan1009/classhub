@@ -20,6 +20,7 @@ class DashboardController extends Controller
         return view('classes.dashboard', [
             'classroom' => $data['classroom'],
             'activeSemester' => $data['activeSemester'],
+            'upcomingTasks' => $data['upcomingTasks'],
             'membership' => $request->attributes->get('class_membership'),
             'activeMembersCount' => $data['activeMembersCount'],
             'isAdmin' => $data['isAdmin'],
