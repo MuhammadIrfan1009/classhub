@@ -59,6 +59,12 @@
                 >
                     Acara
                 </a>
+                <a
+                    href="{{ route('classes.calendar.index', $classroom) }}"
+                    class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-brand-dark {{ $active === 'calendar' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
+                >
+                    Kalender
+                </a>
 
                 @if ($isAdmin)
                     <div class="pt-3">
@@ -175,6 +181,12 @@
                     class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{ $active === 'events' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
                 >
                     Acara
+                </a>
+                <a
+                    href="{{ route('classes.calendar.index', $classroom) }}"
+                    class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{ $active === 'calendar' ? 'bg-brand text-white dark:bg-brand-dark dark:text-slate-950' : 'text-ink hover:bg-slate-200/70 dark:text-ink-dark dark:hover:bg-slate-800' }}"
+                >
+                    Kalender
                 </a>
                 @if ($isAdmin)
                     <a

@@ -278,6 +278,10 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
         "/kelas/{$class1->id}/acara/{$event1->id}",
         "/kelas/{$class1->id}/acara/{$event1->id}/edit",
         "/kelas/{$class1->id}/acara/{$event1->id}/arsipkan",
+        "/kelas/{$class1->id}/kalender",
+        "/kelas/{$class1->id}/kalender?tampilan=minggu",
+        "/kelas/{$class1->id}/kalender?tampilan=hari",
+        "/kelas/{$class1->id}/kalender?tampilan=daftar",
     ];
 
     foreach ($adminRoutes as $uri) {
@@ -318,6 +322,8 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
         "/kelas/{$class1->id}/acara/{$event1->id}",
         "/kelas/{$class1->id}/acara/{$event1->id}/edit",
         "/kelas/{$class1->id}/acara/{$event1->id}/arsipkan",
+        "/kelas/{$class1->id}/kalender",
+        "/kelas/{$class1->id}/kalender?tampilan=daftar",
     ];
 
     foreach ($pjRoutes as $uri) {
@@ -346,6 +352,10 @@ test('semua halaman GET bebas dari lazy loading untuk admin, PJ, dan anggota den
         "/kelas/{$class1->id}/acara",
         "/kelas/{$class1->id}/acara/{$event1->id}",
         "/kelas/{$class1->id}/acara/{$event2->id}",
+        "/kelas/{$class1->id}/kalender",
+        "/kelas/{$class1->id}/kalender?tampilan=minggu",
+        "/kelas/{$class1->id}/kalender?tampilan=hari",
+        "/kelas/{$class1->id}/kalender?tampilan=daftar",
     ];
 
     foreach ($memberRoutes as $uri) {

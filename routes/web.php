@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ClassMemberController;
 use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\CourseAssignmentController;
@@ -117,6 +118,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/acara/{event}/arsipkan', [EventController::class, 'confirmArchive'])->name('classes.events.archive.confirm');
             Route::patch('/acara/{event}/arsipkan', [EventController::class, 'archive'])->name('classes.events.archive');
             Route::patch('/acara/{eventId}/pulihkan', [EventController::class, 'restore'])->whereNumber('eventId')->name('classes.events.restore');
+
+            Route::get('/kalender', [CalendarController::class, 'index'])->name('classes.calendar.index');
         });
 
     Route::get('/pengaturan-saya', function () {
