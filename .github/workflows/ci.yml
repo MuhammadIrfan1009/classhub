@@ -55,6 +55,9 @@ jobs:
           npm ci
           npm run build
 
+      - name: Run Node tests
+        run: npm run test:js
+
       - name: Run Laravel Pint
         run: vendor/bin/pint --test
 

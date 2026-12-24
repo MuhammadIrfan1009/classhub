@@ -1,0 +1,30 @@
+{
+    "id": "/kelas",
+    "name": "CLASSHUB",
+    "short_name": "CLASSHUB",
+    "start_url": "/kelas",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#2449c6",
+    "icons": [
+        {
+            "src": "/icons/classhub-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/classhub-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/classhub-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
